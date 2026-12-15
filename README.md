@@ -1,0 +1,53 @@
+# Project GLOBUS — Globus INK
+
+A historically faithful, interactive web emulation of the Soviet electromechanical spacecraft navigation instrument.
+
+Founded December 15, 2026.
+
+## Mission
+
+Preserve the appearance, operating principles and user experience of the Globus INK for future generations. Make an ingenious piece of spaceflight engineering accessible to anyone with a web browser.
+
+Intended home: https://oconnelltx.com/globus/
+
+This is an independent educational project, not an operational navigation system or an official NASA or Roscosmos product.
+
+## Design principles
+
+- Historical fidelity first. Select a specific documented instrument variant before reproducing the panel, Cyrillic markings, controls, globe and counters.
+- Functional authenticity: reconstruct original mathematical behavior and control semantics from documented evidence; label approximations and unknowns.
+- Digital preservation: publish source attribution, technical explanations and reproducible tests.
+- Browser-first, responsive, accessible and inexpensive to host. Prefer static hosting, no accounts and no required backend.
+- Preserve the original face; provide optional English explanations outside the instrument.
+- Allow at most one tasteful advertisement outside the instrument. Do not compromise the experience or introduce advertising until the emulator itself works.
+
+## Proposed operating modes
+
+1. Historical emulation: original instrument behavior and manual initialization, with orbital progression and landing prediction where supported by evidence.
+2. Demonstration: pause, reset and accelerated simulation time, with explanatory overlays.
+3. Optional live ISS mode: current orbital data and a separately validated propagator, clearly distinguished from historical emulation. Display epoch and data freshness; do not imply the original instrument could operate this way.
+
+## Engineering approach (provisional)
+
+Separate simulation state and mathematics from rendering, input handling and optional modern data adapters. Use a deterministic simulation clock, unit-tested coordinate transformations and explicit units. Evaluate WebGL/Three.js or an equivalent rendering approach for a textured 3D globe and an interactive panel. Use original or appropriately licensed assets; do not copy reference photography or cartography without permission. Keep data provenance and assumptions in the repository.
+
+## Roadmap
+
+- [ ] Research primary documentation, instrument variants, panel geometry, markings and controls; create a source register.
+- [ ] Select a reference variant and establish a traceable control/behavior specification.
+- [ ] Prototype orbital motion, Earth rotation, initialization and ground position computation; validate against independent calculations.
+- [ ] Build the physical-looking panel and rotating globe, and connect functional controls and counters.
+- [ ] Implement documented landing prediction and other original features; distinguish historical limitations from modern additions.
+- [ ] Add optional tutorial, time acceleration and live ISS mode.
+- [ ] Test desktop/mobile usability, performance, accessibility and deterministic simulation.
+- [ ] Publish to oconnelltx.com with historical notes, credits and a single unobtrusive ad placement if appropriate.
+
+## Research starting points
+
+- Ken Shirriff's engineering articles on the Globus INK: https://www.righto.com/ — locate the original articles, verify their scope and trace cited documentation.
+- Locate period technical manuals, museum photographs and documented instrument specimens.
+- Establish the rights and attribution requirements for all visual assets and data before publication.
+
+## Status
+
+Groundbreaking only. No emulator implementation, deployment, advertisement, or validation yet. The proposed architecture and reference variant remain open pending research. Work resumes after the Pisana Reborn mail server is completed and secured.
