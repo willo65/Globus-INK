@@ -12,7 +12,10 @@
 <section>
 <i></i><i></i><i></i><i></i>
 <div class="left">
-<div class="rim"><div class="glass"><canvas width="960" height="960" aria-label="Orbital globe with fixed orange reticle"></canvas></div></div>
+<div class="rim"><button class="glass" id="inspect" aria-label="Enlarge globe" title="Enlarge globe"><span id="sphere"><canvas id="map" width="960" height="960" hidden></canvas><canvas id="overlay" width="960" height="960"></canvas></span></button>
+<button id="layer" disabled>Loading…</button>
+<button id="expand" aria-label="Enlarge globe" title="Enlarge globe"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7M6 10h8m-4-4v8"/></svg></button>
+</div>
 <div class="eclipse" role="group" aria-label="Light and shadow indicator">
 <div>Entry<div class="dial" id="entry" role="slider" tabindex="0" aria-label="Shadow entry phase" aria-valuemin="0" aria-valuemax="99.9" title="Shadow entry as a percentage of orbital phase"></div><span id="entryValue"></span></div>
 <div class="window">
@@ -67,6 +70,11 @@
 <div id="rates"><button>1×</button><button>10×</button><button aria-pressed="true">60×</button><button>120×</button></div></footer>
 </main>
 <dialog><button id="close" aria-label="Close">×</button><h2>One orbit over Earth</h2>
+<h3>The globe</h3>
+<p>Select the globe to pause and enlarge it. The button below its left edge switches between the reconstructed map and the plain grid without moving the instrument.</p>
+<p>This is an original interpretation of the INK-2S examined by <a href="https://www.righto.com/2023/01/inside-globus-ink-mechanical-navigation.html" target="_blank" rel="noopener">Ken Shirriff</a>. Green and cream show low terrain. Orange starts at 1,000 m and rust at 3,000 m. Follow the ticks along 20° N to read east longitude.</p>
+<p>The red line approximates the Soviet land frontier. The map combines modern physical data with period place names and a late-1950s Aral Sea outline. The specimen’s precise map edition, political markings and station stickers remain unresolved.</p>
+<p>Made with <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> and NOAA <a href="https://doi.org/10.7289/V5D798BF" target="_blank" rel="noopener">ETOPO5</a> (1993).</p>
 <h3>Setting the instrument</h3>
 <p>Choose <b>Setup drill</b> for a fictional ground call. Set the period by typing decimal minutes or selecting a step and using − or +. Turning a knob pauses playback. Turn Orbit to move along the inclined path. At 0° the spacecraft crosses the equator going north, at 180° going south. Then turn Daily to set longitude without changing latitude.</p>
 <p>Drag either knob vertically or use arrow keys for 1° steps. Hold Shift for 0.01°. Home sets zero. Select З (Earth) to start the drive. Off freezes the mechanism. The orange playback button pauses the whole demonstration independently.</p>
@@ -78,8 +86,13 @@
 <p>The orange line marks now. Ivory means sunlight, black means shadow. Watch the next change approach from the right. The fixed upper scale shows approximately 0–20 minutes ahead, calibrated here for 92 minutes. The moving lower scale measures orbital percentage from shadow entry, with a tick every 2%.</p>
 <p><b>Entry</b> sets where shadow begins as a percentage of the orbit from the ascending equator crossing. <b>Duration</b> sets how much of each orbit is dark, from 0% to 50%. Drag or use arrow keys for 1% steps, Shift for 0.1%. These are manual settings, independent of longitude.</p>
 <p>Reset gives a sample 12.5% entry and 35% duration. With a 92-minute period, shadow begins at 11:30 and ends at 43:42. Each half turn of the paired wheels repeats the pattern. Changing the period changes the time per division, so the fixed minute scale becomes approximate.</p>
-<h3>Reference orbit</h3><p>Reset at 92.00 minutes to start above Greenwich, heading north. The orange crosshair marks the point directly below Soyuz. The blue grid moves with Earth. Lines are 10° apart in latitude and 15° in longitude.</p>
+<h3>Reference orbit</h3><p>Reset at 92.00 minutes to start above Greenwich, heading north. The fixed crosshair marks the point directly below Soyuz. The grid moves with Earth. Lines are 10° apart in latitude and 15° in longitude.</p>
 <p>At 60×, a 92-minute orbit takes 92 seconds. Pause and drag the timeline to 180° for the southbound equator crossing. At 360°, look for 336.61° E. Earth’s rotation and orbital precession have shifted the crossing 23.39° west.</p>
 <p>Adjust the period in decimal minutes (86.85–96.85). A new setting changes future motion. Reset ends the drill and returns to Greenwich at the selected period. The timeline measures drive travel since the last full revolution. Manual corrections take effect at the current time. Scrubbing revisits the current orbit and replaces any later period changes when you resume.</p>
 <h3>About this prototype</h3><p>This first study of the Soyuz ИНК-2С models a one-second drive with a provisional 84,952-second daily cycle. The controls and readouts are modern test aids. Historical map, gearing calibration, shadow scale calibration and landing gearing remain under study.</p></dialog>
+<dialog id="loupe" aria-label="Globe detail">
+<div class="detailHead"><span id="coords"></span><button id="dismiss" aria-label="Close globe detail">×</button></div>
+<div id="lens"></div>
+<label for="zoom">Magnification <input id="zoom" type="range" min="1" max="3" step=".1" value="1"><span id="factor">1.0×</span></label>
+</dialog>
 <script type="module" src="./app.mjs"></script></html>

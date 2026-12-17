@@ -103,3 +103,19 @@ button:disabled,input:disabled{opacity:.45;cursor:default}
 .dial[aria-disabled=true]{cursor:not-allowed}
 @media(max-width:900px){.selector span{display:block;font-size:11px}.annunciator{font-size:11px}#lamp{padding:8px}.selector button{padding:5px 0}#notice,.tips{font-size:11px}}
 @media(max-width:380px){.annunciator{font-size:10px}#lamp{letter-spacing:0}.shafts{font-size:10px}}
+.glass,#sphere{display:block;position:relative;width:100%;aspect-ratio:1}
+#sphere{overflow:hidden;border-radius:50%}
+#map,#overlay{position:absolute;inset:0;pointer-events:none}
+#map[hidden]{display:none}
+#inspect{cursor:zoom-in;filter:none;transform:none}
+#layer,#expand{position:absolute;bottom:1%;height:32px;color:#343831;border-radius:5px;box-shadow:inset 0 0 0 1px #34383177;display:grid;place-items:center}
+#layer{left:-4%;font:bold 12px monospace;text-transform:uppercase;letter-spacing:.08em;padding:0 10px}
+#expand{right:-4%;width:34px}
+#layer:hover,#expand:hover{background:#ffffff40}
+#loupe{width:min(92vw,80vh,950px);max-width:95vw;background:#20292b;color:#f3eddb;padding:14px 20px 22px}
+#lens{margin:10px 0 20px;box-shadow:0 0 0 4px #080b0c;border-radius:50%}
+#loupe label,.detailHead{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#zoom{flex:1;min-width:0;accent-color:#f48548}
+#coords{font:bold 16px monospace;white-space:pre}
+#dismiss{background:#384346;border-radius:50%;width:36px;height:36px;font:27px Arial}
+dialog a{color:#215965}

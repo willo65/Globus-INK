@@ -96,3 +96,33 @@ for(const angle of [1,95,120,180]){
   assert.deepEqual(displayed(orbit,motor),reference)
 }
 console.log('Landing offset, both stops and uninterrupted time passed')
+
+import {basis,uv} from './dist/map.mjs'
+// Check the actual texture lookup independently of the forward projection.
+function checkCenter(view,lat,lon){
+  const [x,y]=uv(basis(view),0,0)
+  near(90-180*y,lat)
+  near(wrap(360*x-180-lon+180)-180,0)
+}
+for(let i=0;i<fixtures.length;i++){
+  const s=initial()
+  advance(s,690*i)
+  checkCenter(s,...fixtures[i])
+}
+const corrected={...initial(),offset:90}
+checkCenter(physical(corrected),51+46/60,90)
+align(corrected,'daily',-179.999)
+checkCenter(physical(corrected),51+46/60,-179.999)
+for(const travel of [0,30,75,120,180]){
+  const view=physical(displayed(corrected,{travel}))
+  const {lat,lon}=position(view)
+  checkCenter(view,lat,lon)
+  for(const [l,b] of [[90,50],[37.62,55.75],[-95.37,29.76],[139.69,35.68],[-179.99,-20]]){
+    const [depth,x,y]=frame(view)([Math.cos(b*rad)*Math.cos(l*rad),Math.cos(b*rad)*Math.sin(l*rad),Math.sin(b*rad)])
+    if(depth<=0)continue
+    const [u,v]=uv(basis(view),x,y)
+    near(u*360-180,l)
+    near(90-v*180,b)
+  }
+}
+console.log('Map centering, off-axis landmarks, date line and landing offsets passed')
