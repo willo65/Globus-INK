@@ -68,3 +68,31 @@ adjust(light,'duration',-1)
 assert.equal(light.duration,0)
 for(let u=0;u<360;u++)assert(!indicator({...light,u,offset:0}).dark)
 console.log('Two orbits of wheel overlap, wrap, duration stops and shaft coupling passed')
+
+import {mechanism,setStop,moveMotor,indication,displayed} from './dist/landing.mjs'
+for(const angle of [1,95,120,180]){
+  const motor=mechanism()
+  const orbit={...initial(),offset:15,a:-18}
+  const reference={...orbit}
+  setStop(motor,angle)
+  motor.selected=true
+  moveMotor(motor,angle/60)
+  near(motor.travel,angle/2)
+  assert.equal(indication(motor),'Advancing')
+  setStop(motor,77)
+  assert.equal(motor.angle,angle)
+  advance(orbit,300)
+  moveMotor(motor,10)
+  near(motor.travel,angle)
+  assert.equal(indication(motor),'At stop')
+  near(physical(displayed(orbit,motor)).u,physical(orbit).u+angle)
+  near(displayed(orbit,motor).a,orbit.a)
+  motor.selected=false
+  assert.equal(indication(motor),'Returning')
+  advance(orbit,600)
+  moveMotor(motor,10)
+  advance(reference,900)
+  assert.equal(indication(motor),'Earth')
+  assert.deepEqual(displayed(orbit,motor),reference)
+}
+console.log('Landing offset, both stops and uninterrupted time passed')

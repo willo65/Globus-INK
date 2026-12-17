@@ -64,13 +64,10 @@ h2{margin:0}
 .shafts{border-top:1px solid #858778;box-shadow:inset 0 1px #fff6;display:flex;justify-content:space-around;text-align:center;padding-top:4%;font:bold 13px monospace;text-transform:uppercase;letter-spacing:.08em}
 .shafts>div{width:33%}
 .shafts>div>span{font-size:12px}
-.dial,#drive{height:69px;width:69px;margin:13px auto;display:block;position:relative}
+.dial{height:69px;width:69px;margin:13px auto;display:block;position:relative}
 .dial{touch-action:none;user-select:none;cursor:ns-resize;border-radius:50%;background:radial-gradient(circle,#383831 0 43%,#131514 45% 49%,#565952 51%,transparent 53%),repeating-conic-gradient(#151715 0 4deg,#494a41 5deg 9deg,#282924 10deg 12deg);box-shadow:0 3px 0 2px #101212,0 5px 7px #0009,0 0 0 6px #aaa998,0 0 0 7px #706f63}
 .dial:after{content:'';position:absolute;inset:0;background:linear-gradient(#eee7cd,#eee7cd) center 5px/4px 23px no-repeat;transform:rotate(var(--turn))}
 .dial:focus-visible{outline:3px solid #a54018;outline-offset:8px}
-#drive{width:40px;border-radius:9px;background:#151916;box-shadow:0 2px 1px white,inset 0 2px 4px #000}
-#drive span{display:block;position:absolute;inset:4px 4px 50%;border-radius:5px;background:linear-gradient(#ffab70,#e35a24 45%,#a63917);box-shadow:0 3px 3px black;transition:transform .12s}
-#drive[aria-checked=false] span{transform:translateY(100%);filter:grayscale(1)}
 .tips{text-align:center;font:13px Arial;margin:12px 0 0;color:#44463d}
 aside{padding:18px 5%;line-height:1.55}
 aside b{font: bold 13px monospace;letter-spacing:.1em;color:#ffaa71}
@@ -92,3 +89,17 @@ button:disabled,input:disabled{opacity:.45;cursor:default}
 @media(max-width:950px){.eclipse{font-size:10px}.eclipse .dial{width:42px;height:42px}#lighting{font-size:11px}}
 @media(max-width:730px){.eclipse{width:95%;margin-top:7%}.window svg{font-size:18px}.eclipse .dial{width:40px;height:40px}}
 @media(max-width:390px){.eclipse{font-size:9px;letter-spacing:0}.eclipse .dial{width:34px;height:34px}#lighting{font-size:10px}}
+.selector,.annunciator{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.selector{margin:16px 0 12px}
+.selector button{flex:1;color:#f4ecda;background:linear-gradient(#444844,#242826);font:bold 15px monospace;box-shadow:0 3px 1px #161913,0 5px 4px #0005;border-radius:4px;padding:9px 0}
+.selector span{font:12px Arial;text-transform:uppercase}
+.selector button[aria-pressed=true]{background:linear-gradient(#e36c35,#ff9c60);color:#241f17;box-shadow:inset 0 2px 4px #74310e,0 1px #fffb;transform:translateY(2px)}
+.annunciator{font:bold 13px monospace;text-transform:uppercase}
+#lamp{display:flex;gap:9px;align-items:center;padding:9px 12px;border-radius:4px;color:#d4d2bf;background:#33352f;box-shadow:inset 0 2px 4px #000a,0 1px #fff9;letter-spacing:.06em}
+#lamp span{width:15px;height:15px;border-radius:50%;background:radial-gradient(at 35% 30%,#a48368,#542914 45%,#1f1109);box-shadow:0 0 0 2px #161813}
+#lamp[data-lit=true]{color:#ffdd97}
+#lamp[data-lit=true] span{background:radial-gradient(#fffac2,#ffb53c 60%,#c14803);box-shadow:0 0 10px #ff9815}
+#notice,.tips{text-align:center;font:12px Arial;margin-top:8px;color:#404438}
+.dial[aria-disabled=true]{cursor:not-allowed}
+@media(max-width:900px){.selector span{display:block;font-size:11px}.annunciator{font-size:11px}#lamp{padding:8px}.selector button{padding:5px 0}#notice,.tips{font-size:11px}}
+@media(max-width:380px){.annunciator{font-size:10px}#lamp{letter-spacing:0}.shafts{font-size:10px}}

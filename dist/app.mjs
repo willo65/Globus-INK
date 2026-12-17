@@ -1,3 +1,4 @@
+import {mechanism,setStop,moveMotor,indication,displayed} from './landing.mjs'
 import {adjust} from './shadow.mjs'
 import {showShadow} from './dial.mjs'
 import {advance,frame,rad,position,physical,align,ready,wrap} from './orbit.mjs'
@@ -51,14 +52,18 @@ function globe(actual){
  c.strokeStyle='#ff8a42';c.lineWidth=5;c.stroke()
  c.fillStyle='#ff8a42';c.fillRect(-5,-5,10,10)
 }
+let motor=mechanism()
 let drive=true,drill=false,completed=false
 let state,history,origin,running=false,speed=60,last=performance.now(),fraction=0
 function reset(){
+ motor=mechanism()
  state={entry:12.5,duration:35,u:0,offset:0,a:0,time:0,period:Math.round(100*Number($('period').value))}
  origin=0;history=[{...state}];fraction=0;last=performance.now();render()
 }
 function render(){
- const actual=physical(state)
+ const shown=displayed(state,motor)
+ const actual=physical(shown)
+ panel()
  const {lat,lon}=position(actual)
  const angle=Number(wrap(actual.u).toFixed(2))%360
  $('angle').textContent=angle.toFixed(2)+'°'
@@ -80,18 +85,36 @@ function render(){
  $('time').textContent=[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(v=>String(v).padStart(2,'0')).join(':')
  $('phase').textContent='Travel '+(state.u-origin).toFixed(1)+'°'
  $('seek').value=state.u-origin
- showShadow(state)
+ showShadow(shown)
  globe(actual)
 }
 function toggle(on){
  running=on;last=performance.now()
  document.body.classList.toggle('paused',!on)
- $('status').textContent=!drive?'Drive off':on?'Tracking':'Paused'
+ panel()
+}
+function panel(){
+ const phase=indication(motor)
+ const engaged=phase!=='Earth'
+ const mode=!drive?'off':motor.selected?'landing':'earth'
+ const lit=drive && phase==='At stop'
+ $('status').textContent=!drive?'Drive off':!running?'Paused':engaged?phase:'Tracking'
  document.body.classList.toggle('off',!drive)
- $('drive').setAttribute('aria-checked',drive)
- $('switchLabel').textContent=drive?'З · Earth':'Откл · Off'
- $('play').disabled=$('seek').disabled=!drive
- $('play').ariaLabel=on?'Pause':'Play'
+ for(const id of ['landing','earth','off'])$(id).setAttribute('aria-pressed',id===mode)
+ $('landing').disabled=drill&&!completed
+ $('play').disabled=!drive
+ $('seek').disabled=!drive||engaged
+ $('play').ariaLabel=running?'Pause':'Play'
+ $('setting').textContent=motor.angle+'°'
+ $('stop').style.setProperty('--turn',(motor.angle*1.5-135)+'deg')
+ $('stop').setAttribute('aria-valuenow',motor.angle)
+ for(const id of ['orbit','daily','entry','duration','stop']){
+   $(id).setAttribute('aria-disabled',engaged)
+ }
+ $('lamp').setAttribute('data-lit',lit)
+ $('lamp').setAttribute('aria-label','Landing stop lamp '+(lit?'on':'off'))
+ $('travel').textContent=engaged?(drive&&running?phase:'Held')+' '+motor.travel.toFixed(1)+'°':'Motor home'
+ $('notice').textContent=engaged?'Angle demonstration only · No descent correction':'Landing mode demonstrates the angle setting only.'
 }
 function branch(){
  history=history.filter(s=>s.u<state.u)
@@ -99,10 +122,13 @@ function branch(){
 }
 function animate(now){
  if(running && drive){
-   fraction+=Math.max(0,now-last)*speed/1000
-   const n=Math.floor(fraction)
+   const elapsedMs=Math.max(0,now-last)
+   const previous=motor.travel
+   moveMotor(motor,elapsedMs/1000)
+   fraction+=elapsedMs*speed
+   const n=Math.floor((fraction+1e-7)/1000)
    if(n){
-     fraction-=n
+     fraction-=n*1000
      let left=n
      while(left>0){
        const next=origin+360
@@ -113,8 +139,8 @@ function animate(now){
          left-=remaining
        }else {advance(state,left);break}
      }
-     render()
    }
+   if(n||previous!==motor.travel)render()
  }
  last=now;requestAnimationFrame(animate)
 }
@@ -133,7 +159,7 @@ function endDrill(){
  $('card').hidden=true
 }
 $('reset').onclick=()=>{endDrill();drive=true;reset();toggle(false)}
-$('exit').onclick=()=>{endDrill();drive=true;toggle(false)}
+$('exit').onclick=()=>{endDrill();toggle(false)}
 $('exercise').onclick=()=>{
  drive=false;drill=true;completed=false
  $('card').hidden=false
@@ -142,7 +168,11 @@ $('exercise').onclick=()=>{
  state.offset=15;state.a=30
  branch();toggle(false);render()
 }
-$('drive').onclick=()=>{
+function selectMode(mode){
+ if(mode==='landing'&&drill&&!completed)return
+ if(mode==='off'){
+   drive=false;toggle(false);return
+ }
  if(!drive && drill && !completed){
    if(!ready(state)){
      $('hint').textContent='Check alignment. '+$('hint').textContent.replace(/^Check alignment. /,'')
@@ -150,37 +180,41 @@ $('drive').onclick=()=>{
    }
    completed=true
  }
- drive=!drive
- if(drive)branch()
- toggle(drive);render()
+ motor.selected=mode==='landing'
+ drive=true
+ branch()
+ toggle(true);render()
 }
-for(const key of ['orbit','daily','entry','duration']){
+for(const mode of ['landing','earth','off'])$(mode).onclick=()=>selectMode(mode)
+for(const key of ['orbit','daily','entry','duration','stop']){
  const wheel=key==='entry'||key==='duration'
  const fine=wheel ? .1 : .01
  const knob=$(key)
  let drag=null
  function move(value){
    toggle(false)
-   if(wheel)adjust(state,key,value)
+   if(key==='stop')setStop(motor,value)
+   else if(wheel)adjust(state,key,value)
    else align(state,key,Math.round(value*100)/100)
    branch();render()
  }
  const value=()=>Number(knob.getAttribute('aria-valuenow'))
  knob.onpointerdown=e=>{
-   if(e.button!==0)return
+   if(e.button!==0||indication(motor)!=='Earth')return
    toggle(false);knob.setPointerCapture(e.pointerId)
    drag={y:e.clientY,start:value(),id:e.pointerId}
  }
  knob.onpointermove=e=>{
-   if(drag?.id!==e.pointerId)return
-   move(drag.start+Math.round(drag.y-e.clientY)*(e.shiftKey ? fine : 1))
+   if(drag?.id!==e.pointerId||indication(motor)!=='Earth')return
+   move(drag.start+Math.round(drag.y-e.clientY)*(e.shiftKey && key!=='stop' ? fine : 1))
  }
  knob.onlostpointercapture=()=>{drag=null}
  knob.onkeydown=e=>{
+   if(indication(motor)!=='Earth')return
    const step={ArrowUp:1,ArrowRight:1,ArrowLeft:-1,ArrowDown:-1,PageUp:10,PageDown:-10}[e.key]
    if(!step && e.key!=='Home')return
    e.preventDefault()
-   move(step?value()+step*(e.shiftKey ? fine : 1):0)
+   move(step?value()+step*(e.shiftKey && key!=='stop' ? fine : 1):0)
  }
 }
 function setPeriod(value){
