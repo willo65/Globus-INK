@@ -56,3 +56,28 @@ dialog::backdrop{background:#060d11ba}
 h2{margin:0}
 @media(max-width:850px){.right{margin-right:9%}.control button,#rates button{width:40px}.setting label{font-size:11px}}
 @media(max-width:730px){body{max-width:510px;padding:12px 0}header span{display:none}header{margin-bottom:12px;gap:6px}h1{font-size:19px}section{display:block;padding:7% 0 11%}.rim{width:79%;padding:5%}.right{margin:7% 7% 0}.plate{padding:9px 5%}.mode,.pair{margin:14px 0}.setting{padding:12px 0}output{font-size:21px;padding:8px 0}footer{gap:10px;padding:16px 4%}.track{font-size:11px;letter-spacing:0}#play,#reset{width:40px;height:40px}i{scale:.8}#period{width:80px;font-size:21px}.control button,#rates button{width:37px;height:36px;font-size:13px}.control button{font-size:21px}}
+#exercise{margin-left:auto;color:#ffab7e;border:1px solid #a06a4f;border-radius:5px;padding:9px 14px;font-size:15px}
+#guide{margin-left:0}
+#rates button{background:linear-gradient(#536061,#384242)}
+#step{font:15px monospace;padding:8px 3px;border:1px solid #828579;color:#222720;background:#dedccd;border-radius:4px;cursor:pointer}
+.mode{margin:4% 0}.pair{margin-bottom:4%}.setting{padding:4% 0}
+.shafts{border-top:1px solid #858778;box-shadow:inset 0 1px #fff6;display:flex;justify-content:space-around;text-align:center;padding-top:4%;font:bold 13px monospace;text-transform:uppercase;letter-spacing:.08em}
+.shafts>div{width:33%}
+.shafts>div>span{font-size:12px}
+.dial,#drive{height:69px;width:69px;margin:13px auto;display:block;position:relative}
+.dial{touch-action:none;user-select:none;cursor:ns-resize;border-radius:50%;background:radial-gradient(circle,#383831 0 43%,#131514 45% 49%,#565952 51%,transparent 53%),repeating-conic-gradient(#151715 0 4deg,#494a41 5deg 9deg,#282924 10deg 12deg);box-shadow:0 3px 0 2px #101212,0 5px 7px #0009,0 0 0 6px #aaa998,0 0 0 7px #706f63}
+.dial:after{content:'';position:absolute;inset:0;background:linear-gradient(#eee7cd,#eee7cd) center 5px/4px 23px no-repeat;transform:rotate(var(--turn))}
+.dial:focus-visible{outline:3px solid #a54018;outline-offset:8px}
+#drive{width:40px;border-radius:9px;background:#151916;box-shadow:0 2px 1px white,inset 0 2px 4px #000}
+#drive span{display:block;position:absolute;inset:4px 4px 50%;border-radius:5px;background:linear-gradient(#ffab70,#e35a24 45%,#a63917);box-shadow:0 3px 3px black;transition:transform .12s}
+#drive[aria-checked=false] span{transform:translateY(100%);filter:grayscale(1)}
+.tips{text-align:center;font:13px Arial;margin:12px 0 0;color:#44463d}
+aside{padding:18px 5%;line-height:1.55}
+aside b{font: bold 13px monospace;letter-spacing:.1em;color:#ffaa71}
+#exit{float:right;font-size:26px;padding:0 8px}
+#hint{color:#b6dace;font-size:15px}
+.off em{filter:grayscale(1) brightness(.5)}
+button:disabled,input:disabled{opacity:.45;cursor:default}
+@media(max-width:990px){.control button{width:32px}#period{width:76px;font-size:19px}#step{font-size:12px;padding:7px 0}.setting label{letter-spacing:0}.right{margin-left:0}.tips{font-size:11px}}
+@media(max-width:730px){.right{margin:6% 7% 0}header{gap:3px}#exercise,#guide{font-size:13px;padding:7px}header svg{width:35px}h1{font-size:16px}.shafts{font-size:12px}.shafts>div>span{font-size:10px}footer{flex-wrap:wrap}#rates{width:100%;justify-content:center;gap:9px}#rates button{width:21%}.track{flex-basis:55%}.dial{scale:.9}.setting label{font-size:10px}}
+@media(max-width:380px){header svg{display:none}.control{gap:3px}.control button{width:27px}#period{width:65px;font-size:17px}.tips{font-size:10px}}

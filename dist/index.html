@@ -4,8 +4,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GLOBUS — Soyuz INK-2S</title>
 <link rel="stylesheet" href="./style.css">
-<header><svg viewBox="0 0 52 48" width="48" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="26" cy="24" r="17"/><ellipse cx="26" cy="24" rx="27" ry="7" transform="rotate(-35 26 24)"/><circle cx="44" cy="11" r="4" fill="#ff7942" stroke="none"/></svg><h1>GLOBUS</h1><span>SOYUZ &nbsp;/&nbsp; INK-2S</span><button id="guide">ⓘ &nbsp; Field guide</button></header>
+<header><svg viewBox="0 0 52 48" width="48" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="26" cy="24" r="17"/><ellipse cx="26" cy="24" rx="27" ry="7" transform="rotate(-35 26 24)"/><circle cx="44" cy="11" r="4" fill="#ff7942" stroke="none"/></svg><h1>GLOBUS</h1><span>SOYUZ &nbsp;/&nbsp; INK-2S</span><button id="exercise">Setup drill</button><button id="guide">Field guide</button></header>
 <main>
+<aside hidden id="card"><button id="exit" aria-label="End drill">×</button><b>GROUND CALL &nbsp; / &nbsp; TRAINING</b>
+<div>91.50 min &nbsp; · &nbsp; Ascending equator crossing &nbsp; · &nbsp; 45° E</div>
+<div id="hint" role="status"></div></aside>
 <section>
 <i></i><i></i><i></i><i></i>
 <div class="left">
@@ -19,19 +22,27 @@
 <label>Longitude<output id="lon"></output></label>
 </div>
 <div class="setting"><label for="period">Orbital period <small>MIN</small></label>
-<div class="control"><button id="minus" aria-label="Decrease period">−</button><input type="number" value="92.00" id="period" min="86.85" max="96.85" step=".01"><button id="plus" aria-label="Increase period">+</button></div></div>
-<div class="setting"><label>Time scale</label><div id="rates"><button>1×</button><button>10×</button><button aria-pressed="true">60×</button><button>120×</button></div></div>
+<div class="control"><select id="step" aria-label="Period adjustment increment in minutes"><option>1</option><option>0.1</option><option selected>0.01</option></select><button id="minus" aria-label="Decrease period">−</button><input type="number" value="92.00" id="period" min="86.85" max="96.85" step=".01"><button id="plus" aria-label="Increase period">+</button></div></div>
+<div class="shafts">
+<div>Orbit<div class="dial" id="orbit" role="slider" tabindex="0" aria-label="Orbital angle" aria-valuemin="0" aria-valuemax="360" title="Drag vertically or use arrow keys"></div><span id="angle"></span></div>
+<div>Daily<div class="dial" id="daily" role="slider" tabindex="0" aria-label="Daily rotation, east longitude" aria-valuemin="0" aria-valuemax="360" title="Drag vertically or use arrow keys"></div><span>Longitude</span></div>
+<div>Drive<button id="drive" role="switch" aria-label="Earth tracking drive" aria-checked="true"><span></span></button><span id="switchLabel">З · Earth</span></div>
+</div>
+<div class="tips">Drag knobs up or down · Shift for fine adjustment</div>
 </div>
 </section>
 <footer>
 <button id="play" aria-label="Pause"></button>
 <button id="reset" aria-label="Reset orbit"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10a8.4 8.4 0 1 1 1 7M4 4v6h6"/></svg></button>
-<div class="track"><div><span id="time"></span><span id="phase"></span></div><input id="seek" type="range" min="0" max="360" step="any" aria-label="Orbital phase in degrees"></div>
-</footer>
+<div class="track"><div><span id="time"></span><span id="phase"></span></div><input id="seek" type="range" min="0" max="360" step="any" aria-label="Drive travel in degrees"></div>
+<div id="rates"><button>1×</button><button>10×</button><button aria-pressed="true">60×</button><button>120×</button></div></footer>
 </main>
 <dialog><button id="close" aria-label="Close">×</button><h2>One orbit over Earth</h2>
-<p>Start above Greenwich, heading north. The orange crosshair marks the point directly below Soyuz. The blue grid moves with Earth. Lines are 10° apart in latitude and 15° in longitude.</p>
+<h3>Setting the instrument</h3>
+<p>Choose <b>Setup drill</b> for a fictional ground call. Set the period by typing decimal minutes or selecting a step and using − or +. Turning a knob pauses playback. Turn Orbit to move along the inclined path. At 0° the spacecraft crosses the equator going north, at 180° going south. Then turn Daily to set longitude without changing latitude.</p>
+<p>Drag either knob vertically or use arrow keys for 1° steps. Hold Shift for 0.01°. Home sets zero. Select З (Earth) to start the drive. Off freezes the mechanism. The orange playback button pauses the whole demonstration independently.</p>
+<h3>Reference orbit</h3><p>Reset at 92.00 minutes to start above Greenwich, heading north. The orange crosshair marks the point directly below Soyuz. The blue grid moves with Earth. Lines are 10° apart in latitude and 15° in longitude.</p>
 <p>At 60×, a 92-minute orbit takes 92 seconds. Pause and drag the timeline to 180° for the southbound equator crossing. At 360°, look for 336.61° E. Earth’s rotation and orbital precession have shifted the crossing 23.39° west.</p>
-<p>Adjust the period in decimal minutes (86.85–96.85). A new setting changes future motion. Reset starts a fresh orbit at the selected period. Scrubbing revisits the current orbit and replaces any later period changes when you resume.</p>
+<p>Adjust the period in decimal minutes (86.85–96.85). A new setting changes future motion. Reset ends the drill and returns to Greenwich at the selected period. The timeline measures drive travel since the last full revolution. Manual corrections take effect at the current time. Scrubbing revisits the current orbit and replaces any later period changes when you resume.</p>
 <h3>About this prototype</h3><p>This first study of the Soyuz ИНК-2С models a one-second drive with a provisional 84,952-second daily cycle. The controls and readouts are modern test aids. Historical map, gearing calibration, shadow and landing functions remain under study.</p></dialog>
 <script type="module" src="./app.mjs"></script></html>

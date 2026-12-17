@@ -19,3 +19,18 @@ export function frame({u,a}){
    return [p*X+q*B,p*B-q*X,h*z-k*Y]
  }
 }
+
+// u measures drive travel for the replay slider. The manual orbital
+// correction shifts the cam independently of elapsed drive pulses.
+export function physical(s){
+  return {...s,u:s.u+s.offset}
+}
+export function align(s,axis,value){
+  if(axis==='orbit') s.offset=wrap(value)-s.u
+  else if(axis==='daily') s.a+=value-position(physical(s)).lon
+  else throw new Error('Unknown shaft')
+}
+export function ready(s){
+  const {lon}=position(physical(s))
+  return s.period===9150 && Math.abs(wrap(physical(s).u+180)-180)<.005 && Math.abs(lon-45)<.005
+}

@@ -1,4 +1,4 @@
-import {advance,frame,rad,position} from './orbit.mjs'
+import {advance,frame,rad,position,physical,align,ready,wrap} from './orbit.mjs'
 const $=id=>document.getElementById(id)
 const ctx=document.querySelector('canvas').getContext('2d')
 const point=(l,b)=>[Math.cos(l*rad)*Math.cos(b*rad),Math.sin(l*rad)*Math.cos(b*rad),Math.sin(b*rad)]
@@ -8,7 +8,7 @@ for(let l=0;l<360;l+=15){
  for(let b=-60;b<=60;b+=30)labels.push([point(l,b+2.5),l+'°'])
 }
 for(let b=-80;b<=80;b+=10)curves.push([b===0,Array.from({length:361},(_,j)=>point(j,b))])
-function globe(state){
+function globe(actual){
  if(!ctx)return
  const c=ctx,transform=frame(state)
  c.setTransform(1,0,0,1,480,480)
@@ -49,25 +49,45 @@ function globe(state){
  c.strokeStyle='#ff8a42';c.lineWidth=5;c.stroke()
  c.fillStyle='#ff8a42';c.fillRect(-5,-5,10,10)
 }
+let drive=true,drill=false,completed=false
 let state,history,origin,running=false,speed=60,last=performance.now(),fraction=0
 function reset(){
- state={u:0,a:0,time:0,period:Math.round(100*Number($('period').value))}
+ state={u:0,offset:0,a:0,time:0,period:Math.round(100*Number($('period').value))}
  origin=0;history=[{...state}];fraction=0;last=performance.now();render()
 }
 function render(){
- const {lat,lon}=position(state)
+ const actual=physical(state)
+ const {lat,lon}=position(actual)
+ const angle=Number(wrap(actual.u).toFixed(2))%360
+ $('angle').textContent=angle.toFixed(2)+'°'
+ for(const [key,value] of [['orbit',angle],['daily',Number(lon.toFixed(2))%360]]){
+   $(key).style.setProperty('--turn',value+'deg')
+   $(key).setAttribute('aria-valuenow',value)
+ }
+ if(drill){
+   const hint=completed?'Setup complete. At the original settings, the next ascending crossing is 21.74° E.':
+     state.period!==9150?'Set the orbital period to 91.50 minutes.':
+     Math.abs(wrap(angle+180)-180)>.005?'Turn Orbit to 0° for the ascending crossing.':
+     !ready(state)?'Turn Daily until longitude reads 45.00° E.':
+     'Aligned. Switch the drive to З (Earth) to begin tracking.'
+   if($('hint').textContent!==hint)$('hint').textContent=hint
+ }
  $('lat').textContent=Math.abs(lat).toFixed(2)+'° '+(Math.abs(lat)<.005?'':lat<0?'S':'N')
  $('lon').textContent=(Number(lon.toFixed(2))%360).toFixed(2)+'° E'
  const t=Math.round(state.time)
  $('time').textContent=[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(v=>String(v).padStart(2,'0')).join(':')
- $('phase').textContent='Phase '+(state.u-origin).toFixed(1)+'°'
+ $('phase').textContent='Travel '+(state.u-origin).toFixed(1)+'°'
  $('seek').value=state.u-origin
- globe(state)
+ globe(actual)
 }
 function toggle(on){
  running=on;last=performance.now()
  document.body.classList.toggle('paused',!on)
- $('status').textContent=on?'Tracking':'Paused'
+ $('status').textContent=!drive?'Drive off':on?'Tracking':'Paused'
+ document.body.classList.toggle('off',!drive)
+ $('drive').setAttribute('aria-checked',drive)
+ $('switchLabel').textContent=drive?'З · Earth':'Откл · Off'
+ $('play').disabled=$('seek').disabled=!drive
  $('play').ariaLabel=on?'Pause':'Play'
 }
 function branch(){
@@ -75,18 +95,21 @@ function branch(){
  history.push({...state})
 }
 function animate(now){
- if(running){
+ if(running && drive){
    fraction+=Math.max(0,now-last)*speed/1000
    const n=Math.floor(fraction)
    if(n){
      fraction-=n
-     const next=origin+360
-     const remaining=(next-state.u)*state.period*.6/360
-     if(n+1e-8>=remaining){
-       advance(state,remaining);state.u=next
-       origin=next;history=[{...state}]
-       advance(state,Math.max(0,n-remaining))
-     }else advance(state,n)
+     let left=n
+     while(left>0){
+       const next=origin+360
+       const remaining=(next-state.u)*state.period*.6/360
+       if(left+1e-8>=remaining){
+         advance(state,remaining);state.u=next
+         origin=next;history=[{...state}]
+         left-=remaining
+       }else {advance(state,left);break}
+     }
      render()
    }
  }
@@ -102,15 +125,66 @@ $('seek').oninput=()=>{
  render()
 }
 $('play').onclick=()=>{if(!running)branch();toggle(!running)}
-$('reset').onclick=()=>{reset();toggle(false)}
+function endDrill(){
+ drill=completed=false
+ $('card').hidden=true
+}
+$('reset').onclick=()=>{endDrill();drive=true;reset();toggle(false)}
+$('exit').onclick=()=>{endDrill();drive=true;toggle(false)}
+$('exercise').onclick=()=>{
+ drive=false;drill=true;completed=false
+ $('card').hidden=false
+ $('period').value='92.00'
+ reset()
+ state.offset=15;state.a=30
+ branch();toggle(false);render()
+}
+$('drive').onclick=()=>{
+ if(!drive && drill && !completed){
+   if(!ready(state)){
+     $('hint').textContent='Check alignment. '+$('hint').textContent.replace(/^Check alignment. /,'')
+     return
+   }
+   completed=true
+ }
+ drive=!drive
+ if(drive)branch()
+ toggle(drive);render()
+}
+for(const key of ['orbit','daily']){
+ const knob=$(key)
+ let drag=null
+ function move(value){
+   toggle(false)
+   align(state,key,Math.round(value*100)/100)
+   branch();render()
+ }
+ const value=()=>Number(knob.getAttribute('aria-valuenow'))
+ knob.onpointerdown=e=>{
+   if(e.button!==0)return
+   toggle(false);knob.setPointerCapture(e.pointerId)
+   drag={y:e.clientY,start:value(),id:e.pointerId}
+ }
+ knob.onpointermove=e=>{
+   if(drag?.id!==e.pointerId)return
+   move(drag.start+Math.round(drag.y-e.clientY)*(e.shiftKey ? .01 : 1))
+ }
+ knob.onlostpointercapture=()=>{drag=null}
+ knob.onkeydown=e=>{
+   const step={ArrowUp:1,ArrowRight:1,ArrowLeft:-1,ArrowDown:-1,PageUp:10,PageDown:-10}[e.key]
+   if(!step && e.key!=='Home')return
+   e.preventDefault()
+   move(step?value()+step*(e.shiftKey ? .01 : 1):0)
+ }
+}
 function setPeriod(value){
  state.period=Math.max(8685,Math.min(9685,value))
  $('period').value=(state.period/100).toFixed(2)
- branch()
+ branch();render()
 }
 $('period').onchange=e=>setPeriod(e.target.value?Math.round(e.target.value*100):state.period)
-$('minus').onclick=()=>setPeriod(state.period-1)
-$('plus').onclick=()=>setPeriod(state.period+1)
+$('minus').onclick=()=>setPeriod(state.period-Number($('step').value)*100)
+$('plus').onclick=()=>setPeriod(state.period+Number($('step').value)*100)
 for(const b of $('rates').children)b.onclick=()=>{
  speed=parseInt(b.textContent)
  for(const other of $('rates').children)other.setAttribute('aria-pressed',other===b)

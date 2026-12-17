@@ -23,3 +23,20 @@ for(const period of [8685,9200,9685]){
  near(position(s).lat,point.lat)
 }
 console.log('Nine fixtures, projection, pulse batching and setting changes passed')
+import {physical,align,ready} from './dist/orbit.mjs'
+const unit={...initial(),offset:0,period:9150}
+align(unit,'orbit',180)
+align(unit,'daily',45)
+near(position(physical(unit)).lat,0)
+assert(!ready(unit))
+align(unit,'orbit',0)
+align(unit,'daily',45)
+assert(ready(unit))
+advance(unit,5490)
+near(position(physical(unit)).lon,45-360*5490/84952)
+align(unit,'orbit',270)
+align(unit,'daily',359.99)
+near(position(physical(unit)).lat,-51.7666667)
+near(position(physical(unit)).lon,359.99)
+assert.equal(unit.time,5490)
+console.log('Manual alignment, crossing direction and corrected orbit passed')
