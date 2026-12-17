@@ -20,15 +20,9 @@
 <div class="part aperture" id="latitude" style="--x:101;--y:401;--w:53;--h:246" data-help="Latitude · blue north, yellow south"><svg viewBox="0 0 53 246"><g id="north"></g><path stroke="#912f23" stroke-width="1.8" d="M0 123h53"/></svg></div>
 <div class="part aperture" id="eclipse" style="--x:410;--y:689;--w:259;--h:35" data-help="Light and shadow · fixed scale in minutes"><svg viewBox="0 0 259 35" aria-label="Moving percentage band above fixed minute scale">
 <rect width="259" height="35" fill="#e8dfc9"/>
-<clipPath id="slot"><rect width="259" height="18"/></clipPath>
-<g clip-path="url(#slot)"><g transform="translate(129.5 0) scale(.88 .24) translate(0 317) rotate(-19.565217)">
-<circle r="352" fill="#f2ecd8"/>
-<g id="sector"><path d="M0 0V-352A352 352 0 0 1 352 0H0V352A352 352 0 0 1 -352 0Z" fill="#141919"/></g>
-<g id="mask"><path d="M0 0H352A352 352 0 0 1 0 352V0H-352A352 352 0 0 1 0 -352Z" fill="#efe4c4"/></g>
-</g><g id="percent" style="mix-blend-mode:difference"></g></g>
+<g id="rim"></g>
+<g id="percent"></g>
 <g id="minutes" fill="#94281d"></g>
-<path d="M29 0v22" stroke="#d44922" stroke-width="2"/>
-<path d="M24 0h10l-5 6Z" fill="#d44922"/>
 </svg>
 </div>
 <div class="part sprite" id="modePointer" style="--x:754;--y:210;--w:180;--h:180"></div>
@@ -80,27 +74,27 @@
 <p>The upper left switch on the control side has three detents. Select the lettering or drag the switch sideways. <b>МП</b> shows the landing offset, <b>З</b> tracks Earth and <b>ОТКЛ.</b> switches the drive off.</p>
 <p>Click the pointer below <b>ПЕРИОД</b> to choose units, tenths or hundredths. Drag its central knob to change the selected place. White drums show whole minutes, red drums show fractions. Clicking a number window opens its exact setting.</p>
 <p>The scalloped outer wheel marked <b>ОРБИТА</b> changes orbital position. Its central knob turns Earth independently. The two rightmost knobs set <b>ВИТКИ</b> (revolutions to tenths) and <b>УГОЛ ПОСАДКИ</b> (landing angle in degrees).</p>
-<p>The counter follows orbital travel. Initializing the globe and using the landing motor leave its setting alone. The counter wraps after 999.9 revolutions. These coupling and rollover choices are provisional.</p>
+<p>The counter takes its drive before the alignment knob and landing motor, so turning the globe by hand leaves the count alone. We assume it rolls from 999.9 to 000.0.</p>
 <h3>The globe</h3>
 <p>Select the globe to pause and enlarge it. The Grid or Map button below the playback bar switches between the reconstructed map and the plain grid without moving the instrument.</p>
 <p>This is an original interpretation of the INK-2S examined by <a href="https://www.righto.com/2023/01/inside-globus-ink-mechanical-navigation.html" target="_blank" rel="noopener">Ken Shirriff</a>. Green and cream show low terrain. Orange starts at 1,000 m and rust at 3,000 m. Follow the ticks along 20° N to read east longitude.</p>
 <p>The red line approximates the Soviet land frontier. The map combines modern physical data with period place names and a late-1950s Aral Sea outline. The specimen’s precise map edition, political markings and station stickers remain unresolved.</p>
 <p>Made with <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> and NOAA <a href="https://doi.org/10.7289/V5D798BF" target="_blank" rel="noopener">ETOPO5</a> (1993).</p>
 <h3>Setting the instrument</h3>
-<p>Choose <b>Setup drill</b> for a fictional ground call. Set the period by typing decimal minutes or selecting a step and using − or +. Turning a knob pauses playback. Turn the outer Orbit wheel to move along the inclined path. At 0° the spacecraft crosses the equator going north, at 180° going south. Then turn Daily to set longitude without changing latitude.</p>
+<p>Crews switched the drive off, set coordinates supplied by the ground and switched it back on at a specified time. Choose <b>Setup drill</b> for a fictional ground call. Here you give the start cue yourself. Set the period by typing decimal minutes or selecting a step and using − or +. Turning a knob pauses playback. Turn the outer Orbit wheel to move along the inclined path. At 0° the spacecraft crosses the equator going north, at 180° going south. Then turn Daily to set longitude without changing latitude.</p>
 <p>Drag either alignment knob vertically or use arrow keys for 1° steps. Hold Shift for 0.01°. Home sets zero. Select З (Earth) to start the drive. Off freezes the mechanism. The orange playback button pauses the whole demonstration independently.</p>
 <h3>Landing display · МП</h3>
 <p>In Earth or Off, turn the lower right knob to set the motor stop. Select <b>МП</b> to drive the globe forward. The Место посадки (landing place) lamp lights when the mechanism reaches its stop. The globe, coordinate scales and shadow wheel show the shifted position while the orbit keeps advancing.</p>
 <p>Select <b>З</b> to reverse the motor back to the current ground track. You can reverse during travel. Pause freezes both drives. Off holds the mechanism where it is. Return fully to Earth before adjusting the shafts or scrubbing the timeline.</p>
 <p><b>Demonstration only.</b> The 120° starting angle, 1–180° range, 30° per real second travel and behavior during interruptions are exhibit choices. Time scale changes orbital motion only. The display omits any extra Earth rotation during descent. These coordinates illustrate a mechanical offset and cannot predict a touchdown.</p>
 <h3>Reading the shadow dial</h3>
-<p>The red index marks now. Ivory means sunlight, black means shadow. Watch the next change approach from the right. The fixed lower scale shows approximately 0–20 minutes ahead, calibrated here for 92 minutes. The moving upper scale measures orbital percentage from shadow entry, with a tick every 2%.</p>
+<p>Read the color at the red zero on the right. Ivory means sunlight, black means shadow. A boundary moves from left to right toward zero. If it lines up with the red 5, expect a change in about five minutes. Blue ticks on the two moving wheels are 2% of an orbit apart. The fixed red scale assumes a 92-minute orbit here.</p>
 <p><b>Entry</b> sets where shadow begins as a percentage of the orbit from the ascending equator crossing. <b>Duration</b> sets how much of each orbit is dark, from 0% to 50%. Drag or use arrow keys for 1% steps, Shift for 0.1%. These are manual settings, independent of longitude.</p>
 <p>Reset gives a sample 12.5% entry and 35% duration. With a 92-minute period, shadow begins at 11:30 and ends at 43:42. Each half turn of the paired wheels repeats the pattern. Changing the period changes the time per division, so the fixed minute scale becomes approximate.</p>
-<h3>Reference orbit</h3><p>Reset at 92.00 minutes to start above Greenwich, heading north. The fixed crosshair marks the point directly below Soyuz. The grid moves with Earth. Lines are 10° apart in latitude and 15° in longitude.</p>
+<h3>Reference orbit</h3><p>Reset at 92.00 minutes to start above Greenwich, heading north. The fixed crosshair marks the point directly below Soyuz. Watch a landmark drop through the crosshair as the globe turns on its horizontal shaft. The equator slopes up to the right on a northbound pass and down to the right on a southbound pass. Lines are 10° apart in latitude and 15° in longitude.</p>
 <p>At 60×, a 92-minute orbit takes 92 seconds. Pause and drag the timeline to 180° for the southbound equator crossing. At 360°, look for 336.61° E. Earth’s rotation and orbital precession have shifted the crossing 23.39° west.</p>
 <p>Adjust the period in decimal minutes (86.85–96.85). A new setting changes future motion. Reset ends the drill and returns to Greenwich at the selected period. The timeline measures drive travel since the last full revolution. Manual corrections take effect at the current time. Scrubbing revisits the current orbit and replaces any later period changes when you resume.</p>
-<h3>About this prototype</h3><p>This first study of the Soyuz ИНК-2С models a one-second drive with a provisional 84,952-second daily cycle. The panel is a visual reconstruction from photographs. The wear, lighting and lettering are interpretive. Historical map, gearing calibration, shadow scale calibration and landing gearing remain under study.</p></dialog>
+<h3>About this prototype</h3><p>This reconstruction of the Soyuz ИНК-2С models a one-second drive with a provisional 84,952-second daily cycle. The panel is a visual reconstruction from photographs. The wear, lighting and lettering are interpretive. The <a href="https://www.righto.com/2023/03/reverse-engineering-globus-ink-soviet.html" target="_blank" rel="noopener">gear teardown and time-lapse</a> show the horizontal shaft and how the counter is driven. The exact map edition, gear ratios and shadow calibration remain open questions.</p></dialog>
 <dialog id="loupe" aria-label="Globe detail">
 <div class="detailHead"><span id="coords"></span><button id="dismiss" aria-label="Close globe detail">×</button></div>
 <div id="lens"></div>

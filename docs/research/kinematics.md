@@ -31,7 +31,7 @@ wrap(x) = ((x % 2π) + 2π) % 2π
 
 Use radians inside trigonometric functions. The minus sign defines east-positive daily drift, consistent with K3's differential 9. A plain arctangent loses half the orbit. For a moving dial, unwrap adjacent angles before interpolation across zero.
 
-**Independent geometry check.** Start with the orbital unit vector (cos u, sin u, 0). Apply a right-handed rotation by i about X, then by a about Z. Convert the resulting Earth-fixed vector with atan2(y,x) and atan2(z,hypot(x,y)). For rendering, the inverse of the complete frame rotation Rz(a) Rx(i) Rz(u) brings that direction under a fixed +X sightline. Apply a constant camera/texture alignment once. Two angles specifying a surface point alone do not determine globe roll. Verify axis orientation against K3 footage.
+**Independent geometry check.** Start with the orbital unit vector (cos u, sin u, 0). Apply a right-handed rotation by i about X, then by a about Z. Convert the resulting Earth-fixed vector with atan2(y,x) and atan2(z,hypot(x,y)). For rendering, the inverse of the complete frame rotation Rz(a) Rx(i) Rz(u) brings that direction under a fixed +X sightline. Apply a constant camera/texture alignment once. Two angles specifying a surface point alone do not determine globe roll. The [Phase 7 comparison](validation.md) fixes the horizontal shaft and the sign of the panel rotation.
 
 ## Numerical fixtures
 

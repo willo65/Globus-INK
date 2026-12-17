@@ -13,7 +13,7 @@ Use the numbers in [S1, Fig. 5.1 and list, pp. 29–30](https://cosmoworld.ru/sp
 | 5 | Period place selector | Select units, tenths or hundredths without changing period. | K3 |
 | 6 | Period adjuster | Turn the central control to change the selected place. End-stop and carry feel need measurement. | K3 |
 | 7 | Revolution register | Four digits to tenths, capacity 999.9 in S1. Rollover behavior unresolved. | N1 |
-| 8 | Revolution adjustment | Allow initialization/reset. Verify coupling to orbit knob before linking the two. | S1 |
+| 8 | Revolution adjustment | Allow initialization/reset. K3 places the counter upstream of the orbit knob. See [validation](validation.md). | S1 |
 | 9 | Landing-angle setting | Adjust the motor's destination stop. Bounds and travel time need a measured example. | K2 |
 | 10 | Landing-angle indication | Display the setting independently of mode. It is an angle, not a duration. | S1, K2 |
 | 11 | Orbital position knob | Move along the inclined path. One latitude can be reached going north or south. | K3 |

@@ -138,3 +138,31 @@ advance(counter,5520)
 near(turns(counter),1)
 near(turns(displayed(counter,{travel:135})),1)
 console.log('Revolution register initialization, rollover and motor isolation passed')
+
+// A center-only test cannot detect a 90 degree rotation about the sightline.
+// K2 film 00:15–22 and K3's horizontal shaft constrain the panel frame.
+const landmark=(lon,lat=0)=>[Math.cos(lon*rad)*Math.cos(lat*rad),Math.sin(lon*rad)*Math.cos(lat*rad),Math.sin(lat*rad)]
+const north=landmark(0,90)
+for(const u of [0,90,180,270]){
+  const view={u,a:0}
+  const [depth,right,up]=frame(view)(north)
+  near(right,-Math.cos((51+46/60)*rad))
+  near(up,[1,0,-1,0][u/90]*Math.sin((51+46/60)*rad))
+  near(depth,[0,1,0,-1][u/90]*Math.sin((51+46/60)*rad))
+  const fix=position(view)
+  const target=landmark(fix.lon,fix.lat)
+  const later=frame({u:u+10,a:0})(target)
+  near(later[1],0)
+  near(later[2],-Math.sin(10*rad))
+}
+// K3 front photo, equatorial pass near 100 E. India appears upper
+// left and Australia lower right. Reverse the seam on the other pass.
+const plate=frame({u:0,a:100})
+const india=plate(landmark(78,22)),australia=plate(landmark(134,-25))
+assert(india[0]>0 && india[1]<0 && india[2]>0)
+assert(australia[0]>0 && australia[1]>0 && australia[2]<0)
+for(const u of [0,180]){
+  const [,right,up]=frame({u,a:100-u})(landmark(110))
+  assert(right*up*(u===0?1:-1)>0)
+}
+console.log('Horizontal shaft, vertical sweep, both seam slopes and specimen landmarks passed')
