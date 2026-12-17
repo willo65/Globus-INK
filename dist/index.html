@@ -4,95 +4,114 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GLOBUS — Soyuz INK-2S</title>
 <link rel="stylesheet" href="./style.css">
-<header><svg viewBox="0 0 52 48" width="48" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="26" cy="24" r="17"/><ellipse cx="26" cy="24" rx="27" ry="7" transform="rotate(-35 26 24)"/><circle cx="44" cy="11" r="4" fill="#ff7942" stroke="none"/></svg><h1>GLOBUS</h1><span>SOYUZ &nbsp;/&nbsp; INK-2S</span><button id="exercise">Setup drill</button><button id="guide">Field guide</button></header>
+<header><svg viewBox="0 0 52 48" width="48" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="26" cy="24" r="17"/><ellipse cx="26" cy="24" rx="27" ry="7" transform="rotate(-35 26 24)"/><circle cx="44" cy="11" r="4" fill="#ff7942" stroke="none"/></svg><h1>GLOBUS</h1><span>SOYUZ &nbsp;/&nbsp; INK-2S</span><nav><button id="solo" title="Instrument only (F)" aria-label="Instrument only"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button><button id="english" aria-pressed="false">English labels</button><button id="exercise">Setup drill</button><button id="guide">Field guide</button></nav></header>
 <main>
+<button id="leave" aria-label="Exit instrument view" title="Exit instrument view (Esc)">×</button>
 <aside hidden id="card"><button id="exit" aria-label="End drill">×</button><b>GROUND CALL &nbsp; / &nbsp; TRAINING</b>
 <div>91.50 min &nbsp; · &nbsp; Ascending equator crossing &nbsp; · &nbsp; 45° E</div>
 <div id="hint" role="status"></div></aside>
-<section>
-<i></i><i></i><i></i><i></i>
-<div class="left">
-<div class="rim"><button class="glass" id="inspect" aria-label="Enlarge globe" title="Enlarge globe"><span id="sphere"><canvas id="map" width="960" height="960" hidden></canvas><canvas id="overlay" width="960" height="960"></canvas></span></button>
-<button id="layer" disabled>Loading…</button>
-<button id="expand" aria-label="Enlarge globe" title="Enlarge globe"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7M6 10h8m-4-4v8"/></svg></button>
-</div>
-<div class="eclipse" role="group" aria-label="Light and shadow indicator">
-<div>Entry<div class="dial" id="entry" role="slider" tabindex="0" aria-label="Shadow entry phase" aria-valuemin="0" aria-valuemax="99.9" title="Shadow entry as a percentage of orbital phase"></div><span id="entryValue"></span></div>
-<div class="window">
-<div class="legend">Light / Shadow</div>
-<svg viewBox="0 0 310 112" aria-label="Fixed minute scale above moving orbit percentage scale. Orange index marks the present.">
-<defs><clipPath id="slot"><rect width="310" height="112" rx="9"/></clipPath></defs>
-<g clip-path="url(#slot)">
-<rect width="310" height="112" fill="#222523"/>
-<g transform="translate(155 393) rotate(-19.565217)">
-<circle r="352" fill="#efe4c4"/>
+<section id="unit" aria-label="Soyuz INK-2S instrument">
+<img class="casting" src="./chassis.webp" alt="">
+<button id="inspect" class="part" aria-label="Enlarge globe" data-help="Enlarge the globe" style="--x:410;--y:406;--w:453;--h:453">
+<span id="sphere"><canvas id="map" width="960" height="960" hidden></canvas><canvas id="overlay" width="960" height="960"></canvas></span>
+</button>
+<div class="part aperture" id="lamp" role="status" aria-label="Landing stop lamp" style="--x:149;--y:124;--w:109;--h:52">МЕСТО<br>ПОСАДКИ</div>
+<div class="part aperture" id="longitude" style="--x:410;--y:111;--w:282;--h:45" data-help="Longitude · degrees east"><svg viewBox="0 0 282 45"><g id="east"></g><path stroke="#8f3327" stroke-width="1.8" d="M141 0v45"/></svg></div>
+<div class="part aperture" id="latitude" style="--x:101;--y:401;--w:53;--h:246" data-help="Latitude · blue north, yellow south"><svg viewBox="0 0 53 246"><g id="north"></g><path stroke="#912f23" stroke-width="1.8" d="M0 123h53"/></svg></div>
+<div class="part aperture" id="eclipse" style="--x:410;--y:689;--w:259;--h:35" data-help="Light and shadow · fixed scale in minutes"><svg viewBox="0 0 259 35" aria-label="Moving percentage band above fixed minute scale">
+<rect width="259" height="35" fill="#e8dfc9"/>
+<clipPath id="slot"><rect width="259" height="18"/></clipPath>
+<g clip-path="url(#slot)"><g transform="translate(129.5 0) scale(.88 .24) translate(0 317) rotate(-19.565217)">
+<circle r="352" fill="#f2ecd8"/>
 <g id="sector"><path d="M0 0V-352A352 352 0 0 1 352 0H0V352A352 352 0 0 1 -352 0Z" fill="#141919"/></g>
 <g id="mask"><path d="M0 0H352A352 352 0 0 1 0 352V0H-352A352 352 0 0 1 0 -352Z" fill="#efe4c4"/></g>
-<circle r="312" fill="#222523"/>
-<g id="minutes"></g>
-<g id="percent" style="mix-blend-mode:difference"></g>
-<path d="M0 -360V-303" stroke="#f46828" stroke-width="3"/>
-<path d="M-6 -307H6L0 -318Z" fill="#f46828"/>
-</g></g></svg>
-<div class="legend"><span>Min</span><strong id="lighting"></strong><span>Orb %</span></div>
+</g><g id="percent" style="mix-blend-mode:difference"></g></g>
+<g id="minutes" fill="#94281d"></g>
+<path d="M29 0v22" stroke="#d44922" stroke-width="2"/>
+<path d="M24 0h10l-5 6Z" fill="#d44922"/>
+</svg>
 </div>
-<div>Duration<div class="dial" id="duration" role="slider" tabindex="0" aria-label="Shadow duration" aria-valuemin="0" aria-valuemax="50" title="Shadow duration from zero to half an orbit"></div><span id="durationValue"></span></div>
-</div>
-</div>
-<div class="right">
-<div class="plate"><strong>ГЛОБУС</strong><b>ИНК-2С</b></div>
-<div class="mode"><em></em><span id="status">Tracking</span><span>51°46′ INC</span></div>
-<div class="pair">
-<label>Latitude<output id="lat"></output></label>
-<label>Longitude<output id="lon"></output></label>
-</div>
-<div class="setting"><label for="period">Orbital period <small>MIN</small></label>
-<div class="control"><select id="step" aria-label="Period adjustment increment in minutes"><option>1</option><option>0.1</option><option selected>0.01</option></select><button id="minus" aria-label="Decrease period">−</button><input type="number" value="92.00" id="period" min="86.85" max="96.85" step=".01"><button id="plus" aria-label="Increase period">+</button></div></div>
-<div class="shafts">
-<div>Orbit<div class="dial" id="orbit" role="slider" tabindex="0" aria-label="Orbital angle" aria-valuemin="0" aria-valuemax="360" title="Drag vertically or use arrow keys"></div><span id="angle"></span></div>
-<div>Daily<div class="dial" id="daily" role="slider" tabindex="0" aria-label="Daily rotation, east longitude" aria-valuemin="0" aria-valuemax="360" title="Drag vertically or use arrow keys"></div><span>Longitude</span></div>
-<div>Landing °<div class="dial" id="stop" role="slider" tabindex="0" aria-label="Landing angle in degrees" aria-valuemin="1" aria-valuemax="180" title="Set the landing stop in Earth or Off"></div><span id="setting"></span></div>
-</div>
-<div class="selector" role="group" aria-label="Instrument mode">
-<button id="landing" aria-pressed="false">МП <span>Landing</span></button>
-<button id="earth" aria-pressed="true">З <span>Earth</span></button>
-<button id="off" aria-pressed="false">Откл <span>Off</span></button>
-</div>
-<div class="annunciator"><div id="lamp" role="status" aria-label="Landing stop lamp"><span></span>Место посадки</div><span id="travel"></span></div>
-<div id="notice">Landing mode demonstrates the angle setting only.</div>
-<div class="tips">Drag knobs up or down · Shift for fine adjustment</div>
-</div>
+<div class="part sprite" id="modePointer" style="--x:754;--y:210;--w:180;--h:180"></div>
+<div class="part sprite" id="periodPointer" style="--x:970;--y:355;--w:180;--h:180"></div>
+<button id="landing" class="part mode" style="--x:677;--y:148;--w:92;--h:63" aria-label="Landing" data-help="Landing" aria-pressed="false"></button>
+<button id="earth" class="part mode" style="--x:754;--y:108;--w:60;--h:63" aria-label="Earth" data-help="Earth" aria-pressed="false"></button>
+<button id="off" class="part mode" style="--x:845;--y:149;--w:111;--h:63" aria-label="Off" data-help="Off" aria-pressed="false"></button>
+<button id="modeDial" class="part handle" style="--x:754;--y:214;--w:113;--h:104" aria-label="Mode switch" data-help="Mode switch · drag sideways or select a legend"></button>
+<button id="periodDigits" class="part drums aperture" style="--x:970;--y:191;--w:157;--h:43" aria-label="Edit orbital period" data-help="Orbital period · click to set"></button>
+<button id="revDigits" class="part drums aperture" style="--x:926;--y:528;--w:156;--h:42" aria-label="Edit revolutions" data-help="Revolutions · click to set"></button>
+<button id="landingDigits" class="part drums aperture" style="--x:945;--y:653;--w:119;--h:42" aria-label="Edit landing angle" data-help="Landing angle · click to set"></button>
+<button id="place" class="part handle" style="--x:970;--y:290;--w:132;--h:62" aria-label="Period place selector" data-help="Period place · click to cycle or drag sideways"></button>
+<div id="orbit" class="part dial" style="--x:750;--y:605;--w:146;--h:146" role="slider" tabindex="0" aria-label="Orbit · outer wheel" data-help="Orbit · outer wheel" aria-valuemin="0" aria-valuemax="360"><svg viewBox="0 0 146 146"><defs><path id="arc" d="M23 73a50 50 0 1 1 100 0a50 50 0 1 1 -100 0"/></defs><text><textPath href="#arc" startOffset="5%">ОРБИТА</textPath><textPath href="#arc" startOffset="47%">ОРБ.</textPath></text></svg></div>
+<div id="daily" class="part dial" style="--x:750;--y:617;--w:63;--h:63" role="slider" tabindex="0" aria-label="Daily rotation · inner knob" data-help="Daily rotation · inner knob" aria-valuemin="0" aria-valuemax="360"></div>
+<div id="periodKnob" class="part dial" style="--x:970;--y:368;--w:74;--h:74" role="slider" tabindex="0" aria-label="Orbital period" data-help="Orbital period" aria-valuemin="86.85" aria-valuemax="96.85"></div>
+<div id="rev" class="part dial" style="--x:1091;--y:535;--w:86;--h:86" role="slider" tabindex="0" aria-label="Revolution counter" data-help="Revolution counter" aria-valuemin="0" aria-valuemax="999.9"></div>
+<div id="stop" class="part dial" style="--x:1091;--y:660;--w:86;--h:86" role="slider" tabindex="0" aria-label="Landing angle" data-help="Landing angle" aria-valuemin="1" aria-valuemax="180"></div>
+<div id="duration" class="part dial" style="--x:211;--y:686;--w:84;--h:84" role="slider" tabindex="0" aria-label="Shadow duration" data-help="Shadow duration" aria-valuemin="0" aria-valuemax="50"></div>
+<div id="entry" class="part dial" style="--x:609;--y:686;--w:84;--h:84" role="slider" tabindex="0" aria-label="Shadow entry phase" data-help="Shadow entry phase" aria-valuemin="0" aria-valuemax="99.9"></div>
+<span class="translation" style="--x:410;--y:70">Longitude</span>
+<span class="translation" style="--x:100;--y:250">Latitude</span>
+<span class="translation" style="--x:149;--y:166">Landing site</span>
+<span class="translation" style="--x:679;--y:148">Landing</span>
+<span class="translation" style="--x:756;--y:108">Earth</span>
+<span class="translation" style="--x:843;--y:148">Off</span>
+<span class="translation" style="--x:970;--y:144">Period · min</span>
+<span class="translation" style="--x:970;--y:255">Step</span>
+<span class="translation" style="--x:971;--y:431">Period adjust</span>
+<span class="translation" style="--x:927;--y:481">Revolutions</span>
+<span class="translation" style="--x:944;--y:607">Landing angle</span>
+<span class="translation" style="--x:747;--y:508">Orbit / Daily</span>
+<span class="translation" style="--x:203;--y:625">Duration</span>
+<span class="translation" style="--x:619;--y:623">Entry</span>
+<span class="translation" style="--x:410;--y:738">Light / Shadow</span>
 </section>
+<div class="readline"><span id="status"></span><span id="lat"></span><span id="lon"></span><span id="lighting"></span><span id="travel"></span></div>
+<div id="feedback" role="status"></div>
 <footer>
 <button id="play" aria-label="Pause"></button>
 <button id="reset" aria-label="Reset orbit"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10a8.4 8.4 0 1 1 1 7M4 4v6h6"/></svg></button>
 <div class="track"><div><span id="time"></span><span id="phase"></span></div><input id="seek" type="range" min="0" max="360" step="any" aria-label="Drive travel in degrees"></div>
-<div id="rates"><button>1×</button><button>10×</button><button aria-pressed="true">60×</button><button>120×</button></div></footer>
+<div id="rates"><button>1×</button><button>10×</button><button aria-pressed="true">60×</button><button>120×</button></div><button id="quick" aria-label="Instrument settings">Settings</button></footer>
+<div class="below"><span id="notice"></span><div><button id="layer" disabled>Loading…</button><button id="expand">Enlarge globe</button></div></div>
 </main>
-<dialog><button id="close" aria-label="Close">×</button><h2>One orbit over Earth</h2>
+<dialog><button id="close" aria-label="Close">×</button><h2>Operating the INK-2S</h2>
+<p>Choose <b>English labels</b> to identify the controls. Drag a knob up or down, or focus it and use the arrow keys. For exact values, open <b>Settings</b>. Use the expand icon or F for an instrument-only view. Space toggles playback. Press Escape to return.</p>
+<h3>Reading the panel</h3>
+<p><b>Д</b> is east longitude and <b>Ш</b> is latitude. Read both at the fixed red index. Blue is north, yellow south. The two knobs below the globe control shadow duration (left) and entry (right).</p>
+<p>The upper left switch on the control side has three detents. Select the lettering or drag the switch sideways. <b>МП</b> shows the landing offset, <b>З</b> tracks Earth and <b>ОТКЛ.</b> switches the drive off.</p>
+<p>Click the pointer below <b>ПЕРИОД</b> to choose units, tenths or hundredths. Drag its central knob to change the selected place. White drums show whole minutes, red drums show fractions. Clicking a number window opens its exact setting.</p>
+<p>The scalloped outer wheel marked <b>ОРБИТА</b> changes orbital position. Its central knob turns Earth independently. The two rightmost knobs set <b>ВИТКИ</b> (revolutions to tenths) and <b>УГОЛ ПОСАДКИ</b> (landing angle in degrees).</p>
+<p>The counter follows orbital travel. Initializing the globe and using the landing motor leave its setting alone. The counter wraps after 999.9 revolutions. These coupling and rollover choices are provisional.</p>
 <h3>The globe</h3>
-<p>Select the globe to pause and enlarge it. The button below its left edge switches between the reconstructed map and the plain grid without moving the instrument.</p>
+<p>Select the globe to pause and enlarge it. The Grid or Map button below the playback bar switches between the reconstructed map and the plain grid without moving the instrument.</p>
 <p>This is an original interpretation of the INK-2S examined by <a href="https://www.righto.com/2023/01/inside-globus-ink-mechanical-navigation.html" target="_blank" rel="noopener">Ken Shirriff</a>. Green and cream show low terrain. Orange starts at 1,000 m and rust at 3,000 m. Follow the ticks along 20° N to read east longitude.</p>
 <p>The red line approximates the Soviet land frontier. The map combines modern physical data with period place names and a late-1950s Aral Sea outline. The specimen’s precise map edition, political markings and station stickers remain unresolved.</p>
 <p>Made with <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> and NOAA <a href="https://doi.org/10.7289/V5D798BF" target="_blank" rel="noopener">ETOPO5</a> (1993).</p>
 <h3>Setting the instrument</h3>
-<p>Choose <b>Setup drill</b> for a fictional ground call. Set the period by typing decimal minutes or selecting a step and using − or +. Turning a knob pauses playback. Turn Orbit to move along the inclined path. At 0° the spacecraft crosses the equator going north, at 180° going south. Then turn Daily to set longitude without changing latitude.</p>
-<p>Drag either knob vertically or use arrow keys for 1° steps. Hold Shift for 0.01°. Home sets zero. Select З (Earth) to start the drive. Off freezes the mechanism. The orange playback button pauses the whole demonstration independently.</p>
+<p>Choose <b>Setup drill</b> for a fictional ground call. Set the period by typing decimal minutes or selecting a step and using − or +. Turning a knob pauses playback. Turn the outer Orbit wheel to move along the inclined path. At 0° the spacecraft crosses the equator going north, at 180° going south. Then turn Daily to set longitude without changing latitude.</p>
+<p>Drag either alignment knob vertically or use arrow keys for 1° steps. Hold Shift for 0.01°. Home sets zero. Select З (Earth) to start the drive. Off freezes the mechanism. The orange playback button pauses the whole demonstration independently.</p>
 <h3>Landing display · МП</h3>
-<p>In Earth or Off, turn <b>Landing °</b> to set the motor stop. Select <b>МП</b> to drive the globe forward. The Место посадки (landing place) lamp lights when the mechanism reaches its stop. The globe, coordinate scales and shadow wheel show the shifted position while the orbit keeps advancing.</p>
+<p>In Earth or Off, turn the lower right knob to set the motor stop. Select <b>МП</b> to drive the globe forward. The Место посадки (landing place) lamp lights when the mechanism reaches its stop. The globe, coordinate scales and shadow wheel show the shifted position while the orbit keeps advancing.</p>
 <p>Select <b>З</b> to reverse the motor back to the current ground track. You can reverse during travel. Pause freezes both drives. Off holds the mechanism where it is. Return fully to Earth before adjusting the shafts or scrubbing the timeline.</p>
 <p><b>Demonstration only.</b> The 120° starting angle, 1–180° range, 30° per real second travel and behavior during interruptions are exhibit choices. Time scale changes orbital motion only. The display omits any extra Earth rotation during descent. These coordinates illustrate a mechanical offset and cannot predict a touchdown.</p>
 <h3>Reading the shadow dial</h3>
-<p>The orange line marks now. Ivory means sunlight, black means shadow. Watch the next change approach from the right. The fixed upper scale shows approximately 0–20 minutes ahead, calibrated here for 92 minutes. The moving lower scale measures orbital percentage from shadow entry, with a tick every 2%.</p>
+<p>The red index marks now. Ivory means sunlight, black means shadow. Watch the next change approach from the right. The fixed lower scale shows approximately 0–20 minutes ahead, calibrated here for 92 minutes. The moving upper scale measures orbital percentage from shadow entry, with a tick every 2%.</p>
 <p><b>Entry</b> sets where shadow begins as a percentage of the orbit from the ascending equator crossing. <b>Duration</b> sets how much of each orbit is dark, from 0% to 50%. Drag or use arrow keys for 1% steps, Shift for 0.1%. These are manual settings, independent of longitude.</p>
 <p>Reset gives a sample 12.5% entry and 35% duration. With a 92-minute period, shadow begins at 11:30 and ends at 43:42. Each half turn of the paired wheels repeats the pattern. Changing the period changes the time per division, so the fixed minute scale becomes approximate.</p>
 <h3>Reference orbit</h3><p>Reset at 92.00 minutes to start above Greenwich, heading north. The fixed crosshair marks the point directly below Soyuz. The grid moves with Earth. Lines are 10° apart in latitude and 15° in longitude.</p>
 <p>At 60×, a 92-minute orbit takes 92 seconds. Pause and drag the timeline to 180° for the southbound equator crossing. At 360°, look for 336.61° E. Earth’s rotation and orbital precession have shifted the crossing 23.39° west.</p>
 <p>Adjust the period in decimal minutes (86.85–96.85). A new setting changes future motion. Reset ends the drill and returns to Greenwich at the selected period. The timeline measures drive travel since the last full revolution. Manual corrections take effect at the current time. Scrubbing revisits the current orbit and replaces any later period changes when you resume.</p>
-<h3>About this prototype</h3><p>This first study of the Soyuz ИНК-2С models a one-second drive with a provisional 84,952-second daily cycle. The controls and readouts are modern test aids. Historical map, gearing calibration, shadow scale calibration and landing gearing remain under study.</p></dialog>
+<h3>About this prototype</h3><p>This first study of the Soyuz ИНК-2С models a one-second drive with a provisional 84,952-second daily cycle. The panel is a visual reconstruction from photographs. The wear, lighting and lettering are interpretive. Historical map, gearing calibration, shadow scale calibration and landing gearing remain under study.</p></dialog>
 <dialog id="loupe" aria-label="Globe detail">
 <div class="detailHead"><span id="coords"></span><button id="dismiss" aria-label="Close globe detail">×</button></div>
 <div id="lens"></div>
 <label for="zoom">Magnification <input id="zoom" type="range" min="1" max="3" step=".1" value="1"><span id="factor">1.0×</span></label>
 </dialog>
+<dialog id="settings"><button id="done" class="close" aria-label="Close settings">×</button><h2>Instrument settings</h2>
+<p>Adjust the paused instrument. Choose a mode to switch the drive, or return to the panel to stay paused.</p>
+<label for="period">Period in minutes</label>
+<div class="edit"><select id="step" aria-label="Period step"><option>1</option><option>0.1</option><option selected>0.01</option></select><button id="minus" aria-label="Decrease period">−</button><input id="period" type="number" min="86.85" max="96.85" step="0.01" value="92.00"><button id="plus" aria-label="Increase period">+</button></div>
+<div class="fields"><label>Orbital angle<small id="angle"></small><input id="edit_orbit" type="number" inputmode="decimal" step=".01"></label><label>Longitude east<small id="dailyValue"></small><input id="edit_daily" type="number" inputmode="decimal" step=".01"></label><label>Revolutions<small id="revValue"></small><input id="edit_rev" type="number" inputmode="decimal" step=".1"></label><label>Landing angle<small id="setting"></small><input id="edit_stop" type="number" inputmode="decimal" step="1"></label><label>Shadow entry (%)<small id="entryValue"></small><input id="edit_entry" type="number" inputmode="decimal" step=".1"></label><label>Duration (%)<small id="durationValue"></small><input id="edit_duration" type="number" inputmode="decimal" step=".1"></label></div><p id="lock"></p>
+<div class="modes" role="group" aria-label="Select mode and close">
+<button id="chooseLanding">Landing</button><button id="chooseEarth">Earth</button><button id="chooseOff">Off</button>
+</div><button id="apply">Back to instrument</button></dialog>
 <script type="module" src="./app.mjs"></script></html>

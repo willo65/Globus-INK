@@ -126,3 +126,15 @@ for(const travel of [0,30,75,120,180]){
   }
 }
 console.log('Map centering, off-axis landmarks, date line and landing offsets passed')
+
+import {turns,setTurns} from './dist/face.mjs'
+const counter={...initial(),offset:0,turnBias:0}
+advance(counter,1875)
+setTurns(counter,999.9)
+near(turns(counter),999.9)
+advance(counter,552)
+near(turns(counter),0)
+advance(counter,5520)
+near(turns(counter),1)
+near(turns(displayed(counter,{travel:135})),1)
+console.log('Revolution register initialization, rollover and motor isolation passed')
