@@ -53,3 +53,22 @@ get('reset').onclick()
 assert.equal(get('lon').textContent,'0.00° E')
 assert(get('card').hidden)
 console.log('Setup drill, drive switch, playback and reset passed')
+get('period').value='92.00'
+get('reset').onclick()
+get('play').onclick()
+tick(11500)
+assert.equal(get('lighting').textContent,'Shadow')
+tick(32200)
+assert.equal(get('lighting').textContent,'Sunlight')
+get('seek').value=90
+get('seek').oninput()
+assert.equal(get('lighting').textContent,'Shadow')
+turn('duration',-35)
+assert.equal(get('lighting').textContent,'Sunlight')
+get('seek').value=50
+get('seek').oninput()
+assert.equal(get('lighting').textContent,'Shadow')
+get('seek').value=100
+get('seek').oninput()
+assert.equal(get('lighting').textContent,'Sunlight')
+console.log('Entry, exit, duration and replay history passed')

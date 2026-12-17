@@ -81,3 +81,14 @@ button:disabled,input:disabled{opacity:.45;cursor:default}
 @media(max-width:990px){.control button{width:32px}#period{width:76px;font-size:19px}#step{font-size:12px;padding:7px 0}.setting label{letter-spacing:0}.right{margin-left:0}.tips{font-size:11px}}
 @media(max-width:730px){.right{margin:6% 7% 0}header{gap:3px}#exercise,#guide{font-size:13px;padding:7px}header svg{width:35px}h1{font-size:16px}.shafts{font-size:12px}.shafts>div>span{font-size:10px}footer{flex-wrap:wrap}#rates{width:100%;justify-content:center;gap:9px}#rates button{width:21%}.track{flex-basis:55%}.dial{scale:.9}.setting label{font-size:10px}}
 @media(max-width:380px){header svg{display:none}.control{gap:3px}.control button{width:27px}#period{width:65px;font-size:17px}.tips{font-size:10px}}
+.rim{width:76%}
+.eclipse{position:relative;display:grid;grid-template-columns:20% 60% 20%;align-items:center;width:91%;margin:5% auto 0;text-align:center;font:bold 12px monospace;text-transform:uppercase;letter-spacing:.06em}
+.eclipse .dial{width:50px;height:50px;margin:11px auto}
+.eclipse .dial:after{background-size:3px 16px}
+.window svg{width:100%;display:block;border-radius:9px;box-shadow:0 2px 1px #fff9,0 -2px 2px #0009;font:bold 16px monospace;text-anchor:middle;letter-spacing:0}
+.legend{margin:6px auto}
+.legend:last-child{display:flex;justify-content:space-between;align-items:center}
+#lighting{font-size:13px;letter-spacing:.12em}
+@media(max-width:950px){.eclipse{font-size:10px}.eclipse .dial{width:42px;height:42px}#lighting{font-size:11px}}
+@media(max-width:730px){.eclipse{width:95%;margin-top:7%}.window svg{font-size:18px}.eclipse .dial{width:40px;height:40px}}
+@media(max-width:390px){.eclipse{font-size:9px;letter-spacing:0}.eclipse .dial{width:34px;height:34px}#lighting{font-size:10px}}

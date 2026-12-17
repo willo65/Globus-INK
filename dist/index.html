@@ -13,6 +13,28 @@
 <i></i><i></i><i></i><i></i>
 <div class="left">
 <div class="rim"><div class="glass"><canvas width="960" height="960" aria-label="Orbital globe with fixed orange reticle"></canvas></div></div>
+<div class="eclipse" role="group" aria-label="Light and shadow indicator">
+<div>Entry<div class="dial" id="entry" role="slider" tabindex="0" aria-label="Shadow entry phase" aria-valuemin="0" aria-valuemax="99.9" title="Shadow entry as a percentage of orbital phase"></div><span id="entryValue"></span></div>
+<div class="window">
+<div class="legend">Light / Shadow</div>
+<svg viewBox="0 0 310 112" aria-label="Fixed minute scale above moving orbit percentage scale. Orange index marks the present.">
+<defs><clipPath id="slot"><rect width="310" height="112" rx="9"/></clipPath></defs>
+<g clip-path="url(#slot)">
+<rect width="310" height="112" fill="#222523"/>
+<g transform="translate(155 393) rotate(-19.565217)">
+<circle r="352" fill="#efe4c4"/>
+<g id="sector"><path d="M0 0V-352A352 352 0 0 1 352 0H0V352A352 352 0 0 1 -352 0Z" fill="#141919"/></g>
+<g id="mask"><path d="M0 0H352A352 352 0 0 1 0 352V0H-352A352 352 0 0 1 0 -352Z" fill="#efe4c4"/></g>
+<circle r="312" fill="#222523"/>
+<g id="minutes"></g>
+<g id="percent" style="mix-blend-mode:difference"></g>
+<path d="M0 -360V-303" stroke="#f46828" stroke-width="3"/>
+<path d="M-6 -307H6L0 -318Z" fill="#f46828"/>
+</g></g></svg>
+<div class="legend"><span>Min</span><strong id="lighting"></strong><span>Orb %</span></div>
+</div>
+<div>Duration<div class="dial" id="duration" role="slider" tabindex="0" aria-label="Shadow duration" aria-valuemin="0" aria-valuemax="50" title="Shadow duration from zero to half an orbit"></div><span id="durationValue"></span></div>
+</div>
 </div>
 <div class="right">
 <div class="plate"><strong>ГЛОБУС</strong><b>ИНК-2С</b></div>
@@ -41,8 +63,12 @@
 <h3>Setting the instrument</h3>
 <p>Choose <b>Setup drill</b> for a fictional ground call. Set the period by typing decimal minutes or selecting a step and using − or +. Turning a knob pauses playback. Turn Orbit to move along the inclined path. At 0° the spacecraft crosses the equator going north, at 180° going south. Then turn Daily to set longitude without changing latitude.</p>
 <p>Drag either knob vertically or use arrow keys for 1° steps. Hold Shift for 0.01°. Home sets zero. Select З (Earth) to start the drive. Off freezes the mechanism. The orange playback button pauses the whole demonstration independently.</p>
+<h3>Reading the shadow dial</h3>
+<p>The orange line marks now. Ivory means sunlight, black means shadow. Watch the next change approach from the right. The fixed upper scale shows approximately 0–20 minutes ahead, calibrated here for 92 minutes. The moving lower scale measures orbital percentage from shadow entry, with a tick every 2%.</p>
+<p><b>Entry</b> sets where shadow begins as a percentage of the orbit from the ascending equator crossing. <b>Duration</b> sets how much of each orbit is dark, from 0% to 50%. Drag or use arrow keys for 1% steps, Shift for 0.1%. These are manual settings, independent of longitude.</p>
+<p>Reset gives a sample 12.5% entry and 35% duration. With a 92-minute period, shadow begins at 11:30 and ends at 43:42. Each half turn of the paired wheels repeats the pattern. Changing the period changes the time per division, so the fixed minute scale becomes approximate.</p>
 <h3>Reference orbit</h3><p>Reset at 92.00 minutes to start above Greenwich, heading north. The orange crosshair marks the point directly below Soyuz. The blue grid moves with Earth. Lines are 10° apart in latitude and 15° in longitude.</p>
 <p>At 60×, a 92-minute orbit takes 92 seconds. Pause and drag the timeline to 180° for the southbound equator crossing. At 360°, look for 336.61° E. Earth’s rotation and orbital precession have shifted the crossing 23.39° west.</p>
 <p>Adjust the period in decimal minutes (86.85–96.85). A new setting changes future motion. Reset ends the drill and returns to Greenwich at the selected period. The timeline measures drive travel since the last full revolution. Manual corrections take effect at the current time. Scrubbing revisits the current orbit and replaces any later period changes when you resume.</p>
-<h3>About this prototype</h3><p>This first study of the Soyuz ИНК-2С models a one-second drive with a provisional 84,952-second daily cycle. The controls and readouts are modern test aids. Historical map, gearing calibration, shadow and landing functions remain under study.</p></dialog>
+<h3>About this prototype</h3><p>This first study of the Soyuz ИНК-2С models a one-second drive with a provisional 84,952-second daily cycle. The controls and readouts are modern test aids. Historical map, gearing calibration, shadow scale calibration and landing functions remain under study.</p></dialog>
 <script type="module" src="./app.mjs"></script></html>

@@ -1,3 +1,5 @@
+import {adjust} from './shadow.mjs'
+import {showShadow} from './dial.mjs'
 import {advance,frame,rad,position,physical,align,ready,wrap} from './orbit.mjs'
 const $=id=>document.getElementById(id)
 const ctx=document.querySelector('canvas').getContext('2d')
@@ -52,7 +54,7 @@ function globe(actual){
 let drive=true,drill=false,completed=false
 let state,history,origin,running=false,speed=60,last=performance.now(),fraction=0
 function reset(){
- state={u:0,offset:0,a:0,time:0,period:Math.round(100*Number($('period').value))}
+ state={entry:12.5,duration:35,u:0,offset:0,a:0,time:0,period:Math.round(100*Number($('period').value))}
  origin=0;history=[{...state}];fraction=0;last=performance.now();render()
 }
 function render(){
@@ -78,6 +80,7 @@ function render(){
  $('time').textContent=[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(v=>String(v).padStart(2,'0')).join(':')
  $('phase').textContent='Travel '+(state.u-origin).toFixed(1)+'°'
  $('seek').value=state.u-origin
+ showShadow(state)
  globe(actual)
 }
 function toggle(on){
@@ -151,12 +154,15 @@ $('drive').onclick=()=>{
  if(drive)branch()
  toggle(drive);render()
 }
-for(const key of ['orbit','daily']){
+for(const key of ['orbit','daily','entry','duration']){
+ const wheel=key==='entry'||key==='duration'
+ const fine=wheel ? .1 : .01
  const knob=$(key)
  let drag=null
  function move(value){
    toggle(false)
-   align(state,key,Math.round(value*100)/100)
+   if(wheel)adjust(state,key,value)
+   else align(state,key,Math.round(value*100)/100)
    branch();render()
  }
  const value=()=>Number(knob.getAttribute('aria-valuenow'))
@@ -167,14 +173,14 @@ for(const key of ['orbit','daily']){
  }
  knob.onpointermove=e=>{
    if(drag?.id!==e.pointerId)return
-   move(drag.start+Math.round(drag.y-e.clientY)*(e.shiftKey ? .01 : 1))
+   move(drag.start+Math.round(drag.y-e.clientY)*(e.shiftKey ? fine : 1))
  }
  knob.onlostpointercapture=()=>{drag=null}
  knob.onkeydown=e=>{
    const step={ArrowUp:1,ArrowRight:1,ArrowLeft:-1,ArrowDown:-1,PageUp:10,PageDown:-10}[e.key]
    if(!step && e.key!=='Home')return
    e.preventDefault()
-   move(step?value()+step*(e.shiftKey ? .01 : 1):0)
+   move(step?value()+step*(e.shiftKey ? fine : 1):0)
  }
 }
 function setPeriod(value){

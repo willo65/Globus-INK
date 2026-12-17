@@ -40,3 +40,31 @@ near(position(physical(unit)).lat,-51.7666667)
 near(position(physical(unit)).lon,359.99)
 assert.equal(unit.time,5490)
 console.log('Manual alignment, crossing direction and corrected orbit passed')
+
+import {wrap} from './dist/orbit.mjs'
+import {indicator,adjust} from './dist/shadow.mjs'
+const light={...initial(),offset:0,entry:12.5,duration:35}
+for(let t=0;t<11040;t++){
+  const elapsed=t%5520
+  const {dark,outer,inner}=indicator(light)
+  assert.equal(dark,elapsed>=690 && elapsed<2622,'pulse '+t)
+  // Independently intersect the two visible quadrants at the index.
+  const exposed=wrap(-outer+1e-8)%180<90
+  const black=wrap(-inner+1e-8)%180<90
+  assert.equal(dark,exposed && black)
+  advance(light,1)
+}
+near(indicator(light).outer,22.5-360)
+adjust(light,'entry',95)
+adjust(light,'duration',75)
+assert.equal(light.duration,50)
+assert(indicator(light).dark)
+light.a+=15
+light.period=8685
+assert(indicator(light).dark)
+align(light,'orbit',162)
+assert(!indicator(light).dark)
+adjust(light,'duration',-1)
+assert.equal(light.duration,0)
+for(let u=0;u<360;u++)assert(!indicator({...light,u,offset:0}).dark)
+console.log('Two orbits of wheel overlap, wrap, duration stops and shaft coupling passed')
