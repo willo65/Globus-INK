@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GLOBUS — Soyuz INK-2S</title>
+<link rel="stylesheet" href="./style.css">
+<header><svg viewBox="0 0 52 48" width="48" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="26" cy="24" r="17"/><ellipse cx="26" cy="24" rx="27" ry="7" transform="rotate(-35 26 24)"/><circle cx="44" cy="11" r="4" fill="#ff7942" stroke="none"/></svg><h1>GLOBUS</h1><span>SOYUZ &nbsp;/&nbsp; INK-2S</span><button id="guide">ⓘ &nbsp; Field guide</button></header>
+<main>
+<section>
+<i></i><i></i><i></i><i></i>
+<div class="left">
+<div class="rim"><div class="glass"><canvas width="960" height="960" aria-label="Orbital globe with fixed orange reticle"></canvas></div></div>
+</div>
+<div class="right">
+<div class="plate"><strong>ГЛОБУС</strong><b>ИНК-2С</b></div>
+<div class="mode"><em></em><span id="status">Tracking</span><span>51°46′ INC</span></div>
+<div class="pair">
+<label>Latitude<output id="lat"></output></label>
+<label>Longitude<output id="lon"></output></label>
+</div>
+<div class="setting"><label for="period">Orbital period <small>MIN</small></label>
+<div class="control"><button id="minus" aria-label="Decrease period">−</button><input type="number" value="92.00" id="period" min="86.85" max="96.85" step=".01"><button id="plus" aria-label="Increase period">+</button></div></div>
+<div class="setting"><label>Time scale</label><div id="rates"><button>1×</button><button>10×</button><button aria-pressed="true">60×</button><button>120×</button></div></div>
+</div>
+</section>
+<footer>
+<button id="play" aria-label="Pause"></button>
+<button id="reset" aria-label="Reset orbit"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10a8.4 8.4 0 1 1 1 7M4 4v6h6"/></svg></button>
+<div class="track"><div><span id="time"></span><span id="phase"></span></div><input id="seek" type="range" min="0" max="360" step="any" aria-label="Orbital phase in degrees"></div>
+</footer>
+</main>
+<dialog><button id="close" aria-label="Close">×</button><h2>One orbit over Earth</h2>
+<p>Start above Greenwich, heading north. The orange crosshair marks the point directly below Soyuz. The blue grid moves with Earth. Lines are 10° apart in latitude and 15° in longitude.</p>
+<p>At 60×, a 92-minute orbit takes 92 seconds. Pause and drag the timeline to 180° for the southbound equator crossing. At 360°, look for 336.61° E. Earth’s rotation and orbital precession have shifted the crossing 23.39° west.</p>
+<p>Adjust the period in decimal minutes (86.85–96.85). A new setting changes future motion. Reset starts a fresh orbit at the selected period. Scrubbing revisits the current orbit and replaces any later period changes when you resume.</p>
+<h3>About this prototype</h3><p>This first study of the Soyuz ИНК-2С models a one-second drive with a provisional 84,952-second daily cycle. The controls and readouts are modern test aids. Historical map, gearing calibration, shadow and landing functions remain under study.</p></dialog>
+<script type="module" src="./app.mjs"></script></html>
