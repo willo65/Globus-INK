@@ -1,0 +1,196 @@
+// Exercise the actual UI callbacks with a minimal DOM and a synthetic clock.
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+const html=readFileSync(new URL('./dist/index.html',import.meta.url),'utf8')
+const nodes=new Map([...html.matchAll(/id="([^"]+)"/g)].map(([,id])=>[id,{
+ setAttribute(name,value){this[name]=String(value)},
+ getAttribute(name){return this[name]},
+ style:{setProperty(){}},setPointerCapture(){}
+}]))
+const get=id=>nodes.get(id)
+get('rates').children=[]
+get('period').value='92.00'
+get('step').value='0.1'
+globalThis.document={getElementById:get,body:{classList:{toggle(){}}},querySelector:()=>({getContext:()=>null})}
+globalThis.matchMedia=()=>({matches:false})
+let frame
+globalThis.requestAnimationFrame=f=>frame=f
+let now=0
+globalThis.performance={now:()=>now}
+await import('./dist/app.mjs')
+function tick(ms){now+=ms;frame(now)}
+function turn(id,delta){
+ const k=get(id)
+ k.onpointerdown({button:0,pointerId:2,clientY:100})
+ k.onpointermove({pointerId:2,clientY:100-delta})
+ k.onlostpointercapture()
+}
+get('exercise').onclick()
+get('earth').onclick()
+tick(1000)
+assert.equal(get('status').textContent,'Drive off')
+assert.equal(get('time').textContent,'00:00:00')
+for(let j=0;j<5;j++)get('minus').onclick()
+assert.equal(get('period').value,'91.50')
+turn('orbit',-15)
+assert.equal(get('angle').textContent,'0.00°')
+turn('daily',15)
+assert.equal(get('lon').textContent,'45.00° E')
+assert.match(get('hint').textContent,/Aligned/)
+get('earth').onclick()
+tick(91500)
+assert.equal(get('time').textContent,'01:31:30')
+assert.equal(get('lon').textContent,'21.74° E')
+get('off').onclick()
+tick(10000)
+assert.equal(get('time').textContent,'01:31:30')
+get('earth').onclick()
+get('play').onclick()
+tick(10000)
+assert.equal(get('status').textContent,'Paused')
+assert.equal(get('earth')['aria-pressed'],'true')
+get('reset').onclick()
+assert.equal(get('lon').textContent,'0.00° E')
+assert(get('card').hidden)
+console.log('Setup drill, drive switch, playback and reset passed')
+get('period').value='92.00'
+get('reset').onclick()
+get('play').onclick()
+tick(11500)
+assert.equal(get('lighting').textContent,'Shadow')
+tick(32200)
+assert.equal(get('lighting').textContent,'Sunlight')
+get('seek').value=90
+get('seek').oninput()
+assert.equal(get('lighting').textContent,'Shadow')
+turn('duration',-35)
+assert.equal(get('lighting').textContent,'Sunlight')
+get('seek').value=50
+get('seek').oninput()
+assert.equal(get('lighting').textContent,'Shadow')
+get('seek').value=100
+get('seek').oninput()
+assert.equal(get('lighting').textContent,'Sunlight')
+console.log('Entry, exit, duration and replay history passed')
+
+get('reset').onclick()
+get('landing').onclick()
+tick(3999)
+assert.equal(get('lamp')['data-lit'],'false')
+assert(get('seek').disabled)
+tick(1)
+assert.equal(get('lamp')['data-lit'],'true')
+assert.equal(get('time').textContent,'00:04:00')
+get('earth').onclick()
+assert.equal(get('lamp')['data-lit'],'false')
+tick(4000)
+assert.equal(get('travel').textContent,'Motor home')
+assert(!get('seek').disabled)
+const returned=['lat','lon','time','lighting'].map(id=>get(id).textContent)
+get('reset').onclick()
+get('play').onclick()
+tick(8000)
+assert.deepEqual(['lat','lon','time','lighting'].map(id=>get(id).textContent),returned)
+turn('stop',-30)
+assert.equal(get('setting').textContent,'90°')
+get('landing').onclick()
+tick(1500)
+get('off').onclick()
+tick(3000)
+assert.equal(get('travel').textContent,'Held 45.0°')
+get('earth').onclick()
+tick(1500)
+assert.equal(get('travel').textContent,'Motor home')
+console.log('Landing lamp timing, Earth comparison, power interruption and reversal passed')
+
+// Independent decade drums and direct manipulation of the new controls.
+get('reset').onclick()
+get('step').value='0.01'
+get('place').onclick({detail:1})
+assert.equal(get('step').value,'1')
+get('place').onclick({detail:1})
+assert.equal(get('step').value,'0.1')
+turn('periodKnob',-25)
+assert.equal(get('period').value,'91.50')
+turn('rev',35)
+assert.equal(get('revValue').textContent,'0.7')
+turn('orbit',60)
+turn('daily',15)
+assert.equal(get('revValue').textContent,'0.7')
+get('seek').value=36
+get('seek').oninput()
+assert.equal(get('revValue').textContent,'0.8')
+get('seek').value=360
+get('seek').oninput()
+assert.equal(get('revValue').textContent,'1.7')
+get('modeDial').onclick({detail:1})
+assert.equal(get('status').textContent,'Drive off')
+get('modeDial').onclick({detail:1})
+assert.equal(get('status').textContent,'Advancing')
+tick(4000)
+assert.equal(get('revValue').textContent,'1.7')
+assert.equal(get('lamp')['data-lit'],'true')
+console.log('Three detents, place adjustment, counter independence and replay passed')
+
+// Verify the projection through the actual display, independently of
+// the digital label. A positive time-to-go lies LEFT of red zero.
+const labels=id=>[...get(id).innerHTML.matchAll(/<text [^>]*x="([^"]+)"[^>]*>(\d+)<\/text>/g)].map(m=>[Number(m[2]),Number(m[1])])
+const minutes=Object.fromEntries(labels('minutes'))
+assert.deepEqual(Object.keys(minutes),['0','5','10','15','20'])
+for(let i=5;i<=20;i+=5)assert(minutes[i]<minutes[i-5])
+assert(Math.abs(minutes[0]/259-.79)<.02 && Math.abs(minutes[20]/259-.19)<.02)
+function edges(){
+ const rect=get('rim').innerHTML.match(/x="([^"]+)" width="([^"]+)"/)
+ return rect?[+rect[1],+rect[1]+ +rect[2]]:[]
+}
+const at=(x,m)=>assert(Math.abs(x-minutes[m])<.001, x+' should align with '+m)
+get('period').value='92.00'
+get('reset').onclick()
+get('play').onclick()
+tick(1500)
+at(edges()[1],10)
+tick(5000)
+at(edges()[1],5)
+tick(5000)
+at(edges()[1],0)
+assert.equal(get('lighting').textContent,'Shadow')
+const darkMarks=labels('percent').filter(([n,x])=>n===20||n===30)
+assert.deepEqual(darkMarks.map(([n])=>n),[20,30])
+assert(darkMarks[0][1]<darkMarks[1][1])
+tick(27200)
+at(edges()[0],5)
+tick(5000)
+at(edges()[0],0)
+assert.equal(get('lighting').textContent,'Sunlight')
+console.log('Shadow rim, 35% inner scale, entry and exit approach red zero from the left')
+
+// S1 correction sequence with drive off. Advance neither ratchet nor
+// lamp in Off. Restart both from the manually established position.
+get('reset').onclick()
+get('off').onclick()
+turn('orbit',90)
+turn('daily',10)
+turn('rev',240)
+turn('stop',-46)
+assert.equal(get('setting').textContent,'74°')
+assert.equal(get('revValue').textContent,'4.8')
+assert.equal(get('lat').textContent,'51.77° N')
+assert.equal(get('lon').textContent,'100.00° E')
+tick(30000)
+assert.equal(get('time').textContent,'00:00:00')
+assert.equal(get('lon').textContent,'100.00° E')
+get('landing').onclick()
+tick(2466)
+assert.equal(get('lamp')['data-lit'],'false')
+tick(1)
+assert.equal(get('lamp')['data-lit'],'true')
+assert.equal(get('revValue').textContent,'4.8')
+get('off').onclick()
+tick(9000)
+assert.equal(get('lamp')['data-lit'],'false')
+assert.equal(get('travel').textContent,'Held 74.0°')
+get('earth').onclick()
+tick(2467)
+assert.equal(get('travel').textContent,'Motor home')
+assert.equal(get('time').textContent,'00:04:56')
+console.log('Off alignment, independent register, adjustable stop, lamp power and return passed')

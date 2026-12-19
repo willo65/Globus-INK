@@ -1,0 +1,416 @@
+import {gauges,setTurns} from './face.mjs'
+import {loadMap} from './map.mjs'
+import {mechanism,setStop,moveMotor,indication,displayed} from './landing.mjs'
+import {adjust} from './shadow.mjs'
+import {showShadow} from './dial.mjs'
+import {advance,frame,rad,position,physical,align,ready,wrap,daily} from './orbit.mjs'
+const $=id=>document.getElementById(id)
+const ctx=$('overlay').getContext?.('2d')
+let drawMap, mapped=false, detail=false
+const point=(l,b)=>[Math.cos(l*rad)*Math.cos(b*rad),Math.sin(l*rad)*Math.cos(b*rad),Math.sin(b*rad)]
+const curves=[],labels=[]
+for(let l=0;l<360;l+=15){
+ curves.push([l===0,Array.from({length:181},(_,j)=>point(l,j-90))])
+ for(let b=-60;b<=60;b+=30)labels.push([point(l,b+2.5),l+'°'])
+}
+for(let b=-80;b<=80;b+=10)curves.push([b===0,Array.from({length:361},(_,j)=>point(j,b))])
+function globe(actual){
+ if(!ctx)return
+ const c=ctx,transform=frame(actual)
+ const zoom=detail?Number($('zoom').value):1
+ c.setTransform(1,0,0,1,0,0)
+ c.clearRect(0,0,960,960)
+ c.setTransform(1,0,0,1,480,480)
+ const wash=(x,y,r,colors)=>{
+   const g=c.createRadialGradient(x,y,0,0,0,r)
+   colors.forEach(([t,v])=>g.addColorStop(t,v))
+   c.fillStyle=g;c.fillRect(-480,-480,960,960)
+ }
+ if(mapped){
+   drawMap(actual,zoom,detail)
+   wash(-130,-200,490,[[0,'#fff8db12'],[.58,'#38200005'],[1,'#1c160c60']])
+ }else{
+   c.save()
+   c.scale(zoom,zoom)
+   wash(-150,-210,490,[[0,'#428fa2'],[.55,'#20647c'],[1,'#0b2f47']])
+   for(const [major,points] of curves){
+     c.beginPath()
+     let visible=false
+     for(const v of points){
+       const [d,x,y]=transform(v)
+       if(d>=0)c[visible?'lineTo':'moveTo'](x*480,-y*480)
+       visible=d>=0
+     }
+     c.strokeStyle=major?'#ffe1a6':'#abdfdfb0'
+     c.lineWidth=major?4:1.8;c.stroke()
+   }
+   c.fillStyle='#e6f5ec';c.font='19px monospace';c.textAlign='center';c.textBaseline='middle'
+   for(const [v,t] of labels){
+     const [d,x,y]=transform(v)
+     if(d<.25)continue
+     const [,dx,dy]=transform([-v[1],v[0],0])
+     c.save();c.translate(480*x,-480*y);c.rotate(Math.atan2(-dy,dx));c.scale(Math.sqrt(d),Math.sqrt(d));c.fillText(t,0,0);c.restore()
+   }
+   c.restore()
+ }
+ wash(0,0,480,[[0,'#00112300'],[.68,'#00112300'],[.94,'#020e2066'],[1,'#010811f5']])
+ wash(-210,-300,475,[[0,'#e3ffff25'],[.28,'#ffffff08'],[.6,'#ffffff00']])
+ if(mapped&&!detail){
+   c.beginPath()
+   let active=false
+   for(let i=0;i<=720;i++){
+     const [d,x,y]=transform(point(i*.5,0))
+     if(d>0)c[active?'lineTo':'moveTo'](480*x,-480*y)
+     active=d>0
+   }
+   c.strokeStyle='#2e2b24cb';c.lineWidth=12;c.stroke()
+   const silver=c.createLinearGradient(-400,0,400,0)
+   for(const [p,v] of [[0,'#685e53'],[.38,'#e4d8c0'],[.6,'#a09686'],[.9,'#5d574d']])silver.addColorStop(p,v)
+   c.strokeStyle=silver;c.lineWidth=8;c.stroke()
+ }
+ c.beginPath()
+ for(let i=0;i<4;i++){
+   c.moveTo(0,0);c.lineTo(137,0)
+   c.moveTo(442,0);c.lineTo(480,0)
+   c.rotate(Math.PI/2)
+ }
+ c.moveTo(120,0);c.arc(0,0,120,0,Math.PI*2)
+ c.strokeStyle=mapped?'#221e19e0':'#ff934c';c.lineWidth=3.3;c.stroke()
+}
+let motor=mechanism()
+let drive=true,drill=false,completed=false
+let state,history,origin,running=false,speed=60,last=performance.now(),fraction=0
+function reset(){
+ motor=mechanism()
+ state={turnBias:0,entry:12.5,duration:35,u:0,offset:0,a:0,time:0,period:Math.round(100*Number($('period').value))}
+ origin=0;history=[{...state}];fraction=0;last=performance.now();render()
+}
+function render(){
+ const shown=displayed(state,motor)
+ const actual=physical(shown)
+ panel()
+ const {lat,lon}=position(actual)
+ gauges(state,lat,lon,motor)
+ const angle=Number(wrap(actual.u).toFixed(2))%360
+ $('angle').textContent=angle.toFixed(2)+'°'
+ for(const [key,value] of [['orbit',angle],['daily',Number(lon.toFixed(2))%360]]){
+   $(key).style.setProperty('--turn',(key==='orbit'?state.offset:state.a+360*state.time/daily)+'deg')
+   $(key).setAttribute('aria-valuenow',value)
+ }
+ if(drill){
+   const hint=completed?'Setup complete. At the original settings, the next ascending crossing is 21.74° E.':
+     state.period!==9150?'Set the orbital period to 91.50 minutes.':
+     Math.abs(wrap(angle+180)-180)>.005?'Turn Orbit to 0° for the ascending crossing.':
+     !ready(state)?'Turn Daily until longitude reads 45.00° E.':
+     'Aligned. Switch the drive to З (Earth) to begin tracking.'
+   if($('hint').textContent!==hint)$('hint').textContent=hint
+ }
+ $('lat').textContent=Math.abs(lat).toFixed(2)+'° '+(Math.abs(lat)<.005?'':lat<0?'S':'N')
+ $('lon').textContent=(Number(lon.toFixed(2))%360).toFixed(2)+'° E'
+ const t=Math.round(state.time)
+ $('time').textContent=[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(v=>String(v).padStart(2,'0')).join(':')
+ $('phase').textContent='Travel '+(state.u-origin).toFixed(1)+'°'
+ $('seek').value=state.u-origin
+ showShadow(shown)
+ globe(actual)
+}
+function toggle(on){
+ running=on;last=performance.now()
+ document.body.classList.toggle('paused',!on)
+ panel()
+}
+function panel(){
+ const phase=indication(motor)
+ const engaged=phase!=='Earth'
+ const mode=!drive?'off':motor.selected?'landing':'earth'
+ const lit=drive && phase==='At stop'
+ $('status').textContent=!drive?'Drive off':!running?'Paused':engaged?phase:'Tracking'
+ document.body.classList.toggle('off',!drive)
+ for(const id of ['landing','earth','off'])$(id).setAttribute('aria-pressed',id===mode)
+ $('modeDial').setAttribute('aria-label','Mode switch · '+mode)
+ $('modePointer').style.setProperty('background-position-x',mode==='landing'?'0%':mode==='earth'?'50%':'100%')
+ $('landing').disabled=drill&&!completed
+ $('play').disabled=!drive
+ $('seek').disabled=!drive||engaged
+ $('play').ariaLabel=running?'Pause':'Play'
+ $('setting').textContent=motor.angle+'°'
+ $('stop').style.setProperty('--turn',(motor.angle*1.5-135)+'deg')
+ $('stop').setAttribute('aria-valuenow',motor.angle)
+ for(const id of ['orbit','daily','entry','duration','stop','rev']){
+   $(id).setAttribute('aria-disabled',engaged)
+ }
+ $('lamp').setAttribute('data-lit',lit)
+ $('lamp').setAttribute('aria-label','Landing stop lamp '+(lit?'on':'off'))
+ $('travel').textContent=engaged?(drive&&running?phase:'Held')+' '+motor.travel.toFixed(1)+'°':'Motor home'
+ $('notice').textContent=engaged?'Angle demonstration only · No descent correction':'Drag knobs vertically · Click a number window to set it'
+}
+function branch(){
+ history=history.filter(s=>s.u<state.u)
+ history.push({...state})
+}
+function animate(now){
+ if(running && drive){
+   const elapsedMs=Math.max(0,now-last)
+   const previous=motor.travel
+   moveMotor(motor,elapsedMs/1000)
+   fraction+=elapsedMs*speed
+   const n=Math.floor((fraction+1e-7)/1000)
+   if(n){
+     fraction-=n*1000
+     let left=n
+     while(left>0){
+       const next=origin+360
+       const remaining=(next-state.u)*state.period*.6/360
+       if(left+1e-8>=remaining){
+         advance(state,remaining);state.u=next
+         origin=next;history=[{...state}]
+         left-=remaining
+       }else {advance(state,left);break}
+     }
+   }
+   if(n||previous!==motor.travel)render()
+ }
+ last=now;requestAnimationFrame(animate)
+}
+$('seek').oninput=()=>{
+ toggle(false)
+ const target=origin+Number($('seek').value)
+ state={...history.findLast(s=>s.u<=target)}
+ advance(state,(target-state.u)*state.period*.6/360)
+ state.u=target;fraction=0
+ $('period').value=(state.period/100).toFixed(2)
+ render()
+}
+$('play').onclick=()=>{if(!running)branch();toggle(!running)}
+function endDrill(){
+ drill=completed=false
+ $('card').hidden=true
+}
+$('reset').onclick=()=>{endDrill();drive=true;reset();toggle(false)}
+$('exit').onclick=()=>{endDrill();toggle(false)}
+$('exercise').onclick=()=>{
+ drive=false;drill=true;completed=false
+ $('card').hidden=false
+ $('period').value='92.00'
+ reset()
+ state.offset=15;state.a=30
+ branch();toggle(false);render()
+}
+function selectMode(mode){
+ if(mode==='landing'&&drill&&!completed)return
+ if(mode==='off'){
+   drive=false;toggle(false);return
+ }
+ if(!drive && drill && !completed){
+   if(!ready(state)){
+     $('hint').textContent='Check alignment. '+$('hint').textContent.replace(/^Check alignment. /,'')
+     return
+   }
+   completed=true
+ }
+ motor.selected=mode==='landing'
+ drive=true
+ branch()
+ toggle(true);render()
+}
+for(const mode of ['landing','earth','off'])$(mode).onclick=()=>selectMode(mode)
+const manual=['orbit','daily','entry','duration','stop','rev']
+const changes={}
+for(const key of [...manual,'periodKnob']){
+ const wheel=key==='entry'||key==='duration'
+ const fine=wheel ? .1 : .01
+ const increment=()=>key==='periodKnob'?Number($('step').value):key==='rev' ? .1 : 1
+ const locked=()=>key!=='periodKnob'&&indication(motor)!=='Earth'
+ const knob=$(key)
+ let drag=null
+ function move(value){
+   toggle(false)
+   if(locked()||!Number.isFinite(value))return
+   if(key==='periodKnob'){setPeriod(Math.round(value*100));return}
+   if(key==='rev')setTurns(state,value)
+   else if(key==='stop')setStop(motor,value)
+   else if(wheel)adjust(state,key,value)
+   else align(state,key,Math.round(value*100)/100)
+   branch();render()
+ }
+ changes[key]=move
+ const value=()=>Number(knob.getAttribute('aria-valuenow'))
+ knob.onpointerdown=e=>{
+   if(e.button!==0||locked())return
+   toggle(false);knob.setPointerCapture(e.pointerId)
+   drag={y:e.clientY,start:value(),id:e.pointerId}
+ }
+ knob.onpointermove=e=>{
+   if(drag?.id!==e.pointerId||locked())return
+   const delta=Math.round((drag.y-e.clientY)/(key==='periodKnob'||key==='rev'?5:1))
+   move(drag.start+delta*(e.shiftKey && (wheel||key==='orbit'||key==='daily')?fine:increment()))
+   describe(knob)
+ }
+ knob.onlostpointercapture=()=>{drag=null}
+ knob.onkeydown=e=>{
+   if(locked())return
+   const step={ArrowUp:1,ArrowRight:1,ArrowLeft:-1,ArrowDown:-1,PageUp:10,PageDown:-10}[e.key]
+   if(!step && !['Home','End'].includes(e.key))return
+   if(e.key==='End'){e.preventDefault();move(Number(knob.getAttribute('aria-valuemax'))-(key==='orbit'||key==='daily' ? .01 : 0));describe(knob);return}
+   e.preventDefault()
+   move(step?value()+step*(e.shiftKey && (wheel||key==='orbit'||key==='daily')?fine:increment()):0)
+   describe(knob)
+ }
+}
+function setPeriod(value){
+ state.period=Math.max(8685,Math.min(9685,value))
+ $('period').value=(state.period/100).toFixed(2)
+ branch();render()
+}
+$('period').onchange=e=>setPeriod(e.target.value?Math.round(e.target.value*100):state.period)
+$('minus').onclick=()=>setPeriod(state.period-Number($('step').value)*100)
+$('plus').onclick=()=>setPeriod(state.period+Number($('step').value)*100)
+for(const b of $('rates').children)b.onclick=()=>{
+ speed=parseInt(b.textContent)
+ for(const other of $('rates').children)other.setAttribute('aria-pressed',other===b)
+}
+$('guide').onclick=()=>{toggle(false);document.querySelector('dialog').showModal()}
+$('close').onclick=()=>document.querySelector('dialog').close()
+document.onvisibilitychange=()=>{last=performance.now()}
+if(ctx){
+ const loupe=$('loupe')
+ const redraw=()=>globe(physical(displayed(state,motor)))
+ function layer(enabled){
+   mapped=enabled
+   $('map').hidden=!enabled
+   $('layer').textContent=enabled?'Grid':'Map'
+   $('layer').ariaLabel=enabled?'Show plain grid':'Show terrain map'
+   redraw()
+ }
+ loadMap($('map')).then(draw=>{
+   drawMap=draw
+   $('layer').disabled=false
+   $('layer').onclick=()=>layer(!mapped)
+   layer(true)
+ }).catch(error=>{
+   console.warn('Map unavailable',error)
+   $('layer').textContent='Grid only'
+ })
+ $('inspect').onclick=$('expand').onclick=()=>{
+   toggle(false)
+   detail=true
+   $('coords').textContent=$('lat').textContent+'  /  '+$('lon').textContent
+   $('lens').append($('sphere'))
+   loupe.showModal()
+   redraw()
+ }
+ $('zoom').oninput=()=>{
+   $('factor').textContent=Number($('zoom').value).toFixed(1)+'×'
+   redraw()
+ }
+ $('dismiss').onclick=()=>loupe.close()
+ loupe.onclose=()=>{
+   detail=false
+   $('inspect').append($('sphere'))
+   redraw()
+ }
+}
+const cycle=(id,choices,read,write)=>{
+ const el=$(id)
+ let gesture
+ const change=delta=>write(choices[(choices.indexOf(read())+delta+3)%3])
+ el.onpointerdown=e=>{
+   if(e.button!==0)return
+   gesture={x:e.clientX,index:choices.indexOf(read()),moved:false}
+   el.setPointerCapture(e.pointerId)
+ }
+ el.onpointermove=e=>{
+   if(!gesture||!el.hasPointerCapture(e.pointerId))return
+   const dx=e.clientX-gesture.x
+   if(Math.abs(dx)<7&&!gesture.moved)return
+   gesture.moved=true
+   const next=choices[Math.max(0,Math.min(2,gesture.index+Math.round(dx/Math.max(12,el.clientWidth*.28))))]
+   if(next!==read())write(next)
+ }
+ el.onpointercancel=()=>{gesture=null}
+ el.onclick=e=>{if(!gesture?.moved||!e.detail)change(1);gesture=null}
+ el.onkeydown=e=>{
+   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+     e.preventDefault();change(['ArrowRight','ArrowUp'].includes(e.key)?1:-1)
+   }
+ }
+}
+cycle('modeDial',['landing','earth','off'],()=>!drive?'off':motor.selected?'landing':'earth',selectMode)
+cycle('place',['1','0.1','0.01'],()=>$('step').value,v=>{
+ $('step').value=v;render();describe($('place'))
+})
+$('step').onchange=render
+$('english').onclick=()=>{
+ const enabled=$('english').getAttribute('aria-pressed')!=='true'
+ $('english').setAttribute('aria-pressed',String(enabled))
+ $('unit').classList.toggle('translated',enabled)
+}
+function settings(focus){
+ toggle(false)
+ const locked=indication(motor)!=='Earth'
+ for(const name of manual){
+   const field=$('edit_'+name)
+   field.value=$(name).getAttribute('aria-valuenow')
+   field.disabled=locked
+   field.onchange=()=>{
+     if(field.value!=='')changes[name](Number(field.value))
+     for(const key of manual)$('edit_'+key).value=$(key).getAttribute('aria-valuenow')
+   }
+ }
+ $('chooseLanding').disabled=$('landing').disabled
+ for(const mode of ['Earth','Landing','Off']){
+   const item=$('choose'+mode)
+   item.setAttribute('aria-pressed',$(mode.toLowerCase()).getAttribute('aria-pressed'))
+   item.onclick=()=>{
+     $('settings').close()
+     selectMode(mode.toLowerCase())
+   }
+ }
+ $('lock').textContent=locked?'Return the motor to Earth to unlock the shafts.':''
+ $('settings').showModal()
+ if(focus&&!$(focus).disabled)$(focus).select()
+}
+$('periodDigits').onclick=()=>settings('period')
+$('revDigits').onclick=()=>settings('edit_rev')
+$('landingDigits').onclick=()=>settings('edit_stop')
+$('quick').onclick=()=>settings()
+$('done').onclick=$('apply').onclick=()=>$('settings').close()
+$('settings').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.target.blur();$('settings').close()}}
+let solo=false
+function instrumentOnly(enabled){
+ solo=enabled
+ document.body.classList.toggle('solo',solo)
+ $('feedback').textContent=''
+ if(!solo)$('solo').focus()
+}
+$('solo').onclick=()=>instrumentOnly(true)
+$('leave').onclick=()=>instrumentOnly(false)
+document.onkeydown=e=>{
+ if(document.querySelector('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.key==='Escape'&&solo)instrumentOnly(false)
+ if(e.key.toLowerCase()==='f')instrumentOnly(!solo)
+ if(e.code==='Space'&&!e.repeat&&drive&&(!e.target.closest('button,input,select')||solo)){
+   e.preventDefault();$('play').onclick()
+ }
+}
+let feedbackTimer
+function describe(el){
+ if(!el?.dataset||solo)return
+ let help=el.dataset.help
+ if(!help)return
+ const number=el.getAttribute('aria-valuenow')
+ if(number!==null)help+=' · '+number+({entry:'%',duration:'%',periodKnob:' min',rev:' rev'}[el.id]??'°')
+ if(el.id==='place'||el.id==='periodKnob')help+=' · Step '+$('step').value+' min'
+ if(el.getAttribute('aria-disabled')==='true')help+=' · Return to Earth to adjust'
+ else if(number!==null)help+=' · Drag vertically'
+ $('feedback').textContent=help
+ clearTimeout(feedbackTimer)
+ feedbackTimer=setTimeout(()=>{$('feedback').textContent=''},2400)
+}
+if(ctx){
+ for(const el of document.querySelectorAll('[data-help]')){
+   el.onpointerenter=el.onfocus=()=>describe(el)
+   el.onpointerleave=()=>{$('feedback').textContent=''}
+ }
+}
+reset();toggle(!matchMedia('(prefers-reduced-motion: reduce)').matches);requestAnimationFrame(animate)
