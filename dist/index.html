@@ -2,11 +2,18 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="./scenarios.css">
 <title>GLOBUS — Soyuz INK-2S</title>
 <link rel="stylesheet" href="./style.css">
-<header><svg viewBox="0 0 52 48" width="48" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="26" cy="24" r="17"/><ellipse cx="26" cy="24" rx="27" ry="7" transform="rotate(-35 26 24)"/><circle cx="44" cy="11" r="4" fill="#ff7942" stroke="none"/></svg><h1>GLOBUS</h1><span>SOYUZ &nbsp;/&nbsp; INK-2S</span><nav><button id="solo" title="Instrument only (F)" aria-label="Instrument only"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button><button id="sound" aria-label="Mechanism sound" aria-keyshortcuts="M" aria-pressed="false" title="Enable mechanism sound (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="mute" d="m16 10 5 5m0-5-5 5"/><path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg><span>Sound</span></button><button id="english" aria-pressed="false">English labels</button><button id="exercise">Setup drill</button><button id="guide">Field guide</button></nav></header>
+<header><svg viewBox="0 0 52 48" width="48" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="26" cy="24" r="17"/><ellipse cx="26" cy="24" rx="27" ry="7" transform="rotate(-35 26 24)"/><circle cx="44" cy="11" r="4" fill="#ff7942" stroke="none"/></svg><h1>GLOBUS</h1><span>SOYUZ &nbsp;/&nbsp; INK-2S</span><nav><button id="solo" title="Instrument only (F)" aria-label="Instrument only"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button><button id="sound" aria-label="Mechanism sound" aria-keyshortcuts="M" aria-pressed="false" title="Enable mechanism sound (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="mute" d="m16 10 5 5m0-5-5 5"/><path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg><span>Sound</span></button><button id="english" aria-pressed="false">English labels</button>
+<button id="missions" aria-haspopup="dialog">Missions</button>
+<button id="exercise">Setup drill</button><button id="guide">Field guide</button></nav></header>
 <main>
 <button id="leave" aria-label="Exit instrument view" title="Exit instrument view (Esc)">×</button>
+<aside hidden id="mission" aria-label="Mission exercise">
+<div id="missionAction"><button id="missionCheckpoint"></button><button id="missionEnd" aria-label="Dismiss mission notes">×</button></div>
+<div role="status"><b id="missionTitle"></b><div id="missionCue"></div></div>
+</aside>
 <aside hidden id="card"><button id="exit" aria-label="End drill">×</button><b>GROUND CALL &nbsp; / &nbsp; TRAINING</b>
 <div>91.50 min &nbsp; · &nbsp; Ascending equator crossing &nbsp; · &nbsp; 45° E</div>
 <div id="hint" role="status"></div></aside>
@@ -107,6 +114,25 @@
 <p>At 60×, a 92-minute orbit takes 92 seconds. Pause and drag the timeline to 180° for the southbound equator crossing. At 360°, look for 336.61° E. Earth’s rotation and orbital precession have shifted the crossing 23.39° west.</p>
 <p>Adjust the period in decimal minutes (86.85–96.85). A new setting changes future motion. Reset ends the drill and returns to Greenwich at the selected period. The timeline measures drive travel since the last full revolution. Manual corrections take effect at the current time. Scrubbing revisits the current orbit and replaces any later period changes when you resume.</p>
 <h3>About this prototype</h3><p>This reconstruction of the Soyuz ИНК-2С models a one-second drive with a provisional 84,952-second daily cycle. The panel is a visual reconstruction from photographs. The wear, lighting and lettering are interpretive. The <a href="https://www.righto.com/2023/03/reverse-engineering-globus-ink-soviet.html" target="_blank" rel="noopener">gear teardown and time-lapse</a> show the horizontal shaft and how the counter is driven. The exact map edition, gear ratios and shadow calibration remain open questions.</p></dialog>
+<dialog id="scenarios" aria-labelledby="scenarioTitle" aria-describedby="scenarioIntro">
+<button id="missionClose" class="close" aria-label="Close missions">×</button>
+<h2 id="scenarioTitle">Soyuz missions</h2>
+<p id="scenarioIntro">Load a reconstruction to reset the instrument and start paused at 10×. Counter, shadow and landing settings are illustrative.</p>
+<section>
+<small id="rehearsalDate"></small>
+<h3 id="rehearsalTitle"></h3>
+<p id="rehearsalRecord"></p>
+<p id="rehearsalExercise"></p>
+<div><button id="rehearsal">Load Soyuz 16</button><a id="rehearsalSource" target="_blank" rel="noopener"></a></div>
+</section>
+<section>
+<small id="dockingDate"></small>
+<h3 id="dockingTitle"></h3>
+<p id="dockingRecord"></p>
+<p id="dockingExercise"></p>
+<div><button id="docking">Load Soyuz 19</button><a id="dockingSource" target="_blank" rel="noopener"></a></div>
+</section>
+</dialog>
 <dialog id="loupe" aria-label="Globe detail">
 <div class="detailHead"><span id="coords"></span><button id="dismiss" aria-label="Close globe detail">×</button></div>
 <div class="viewer"><div class="optics"><div id="lens"></div>

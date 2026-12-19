@@ -4,6 +4,7 @@ import {loadMap,projectionMatrix} from './map.mjs'
 import {stations,firstStation,stationView,projectStations,paintStations,pickStation} from './stations.mjs'
 import {mechanism,setStop,setDescent,westward,moveMotor,indication,displayed} from './landing.mjs'
 import {adjust} from './shadow.mjs'
+import {scenarios,alignment} from './scenarios.mjs'
 import {showShadow} from './dial.mjs'
 import {advance,frame,rad,position,physical,align,ready,wrap,daily} from './orbit.mjs'
 const $=id=>document.getElementById(id)
@@ -112,9 +113,10 @@ $('volume').oninput=()=>{
  $('level').textContent=volume+'%'
  audio.setVolume(volume)
 }
-function reset(){
+function reset(initial={}){
+ $('mission').hidden=true
  motor=mechanism()
- state={turnBias:0,entry:12.5,duration:35,u:0,offset:0,a:0,time:0,period:Math.round(100*Number($('period').value))}
+ state={turnBias:0,entry:12.5,duration:35,u:0,offset:0,a:0,time:0,period:Math.round(100*Number($('period').value)),...initial}
  origin=0;history=[{...state}];fraction=0;last=performance.now();render()
 }
 const latitude=lat=>Math.abs(lat).toFixed(2)+'° '+(Math.abs(lat)<.005?'':lat<0?'S':'N')
@@ -232,6 +234,47 @@ function endDrill(){
 }
 $('reset').onclick=()=>{endDrill();drive=true;reset();toggle(false)}
 $('exit').onclick=()=>{endDrill();toggle(false)}
+
+function loadMission(mission,checkpoint=false){
+ endDrill()
+ drive=true
+ $('period').value=(mission.period/100).toFixed(2)
+ setSpeed(10)
+ reset(alignment(mission))
+ if(checkpoint)advance(state,mission.seconds)
+ toggle(false)
+ render()
+ $('missionTitle').textContent=mission.title+' · '+mission.date
+ $('missionCue').textContent=mission.cue
+ const stamp=new Date(mission.seconds*1000).toISOString().slice(14,19)
+ $('missionCheckpoint').textContent=checkpoint?'Restart exercise':'Reload at +'+stamp
+ $('missionCheckpoint').onclick=()=>loadMission(mission,!checkpoint)
+ $('mission').hidden=false
+ $('play').focus()
+}
+$('missions').onclick=()=>{
+ toggle(false)
+ $('scenarios').showModal()
+ $('scenarios').scrollTop=0
+}
+$('missionClose').onclick=()=>$('scenarios').close()
+$('missionEnd').onclick=()=>{
+ $('mission').hidden=true
+ $('missions').focus()
+}
+for(const [key,mission] of Object.entries(scenarios)){
+ $(key+'Title').textContent=mission.title
+ $(key+'Date').textContent=mission.date
+ $(key+'Record').textContent=mission.record
+ $(key+'Exercise').textContent=mission.exercise
+ $(key+'Source').textContent=mission.citation
+ $(key+'Source').href=mission.source
+ $(key).onclick=()=>{
+   $('scenarios').close()
+   loadMission(mission)
+ }
+}
+
 $('exercise').onclick=()=>{
  drive=false;drill=true;completed=false
  $('card').hidden=false
@@ -475,6 +518,7 @@ for(const [id,max] of [['descentMin',99],['descentSec',59]]){
 }
 $('example').onclick=()=>{
  if(drill||indication(motor)!=='Earth')return
+ $('mission').hidden=true
  // TMA-16M planned retrofire, ascending. The angle is fitted to the
  // endpoints as described in docs/research/landing.md.
  align(state,'orbit',288.10)

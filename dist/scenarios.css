@@ -1,0 +1,26 @@
+/* All mission aids stay off the instrument face. */
+#scenarios{width:590px;padding:clamp(16px,4vw,26px)}
+#scenarios p{margin:5px 0 10px}
+#scenarios section{border-top:1px solid #adb0a4;padding-top:14px;margin-top:14px}
+#scenarios h3{margin:2px 0 6px;font-size:18px}
+#scenarios small,#mission b{font:700 13px var(--mono);letter-spacing:.05em}
+#scenarios small{color:#7b4628;text-transform:uppercase}
+#scenarios section div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#scenarios section a{font-size:14px;text-underline-offset:3px}
+#scenarios section button{border-radius:5px;background:#263437;color:#fff;padding:10px 14px;font-weight:600}
+#scenarios section button:hover{background:#3b5458}
+#scenarios :focus-visible{outline:3px solid #ac5917;outline-offset:2px}
+#mission{line-height:1.4;padding:10px 14px;font-size:14px}
+#mission b{color:#ffbd88}
+#missionAction{float:right;display:flex;align-items:center;gap:12px;margin-left:12px}
+#missionAction button{min-height:38px;padding:4px}
+#missionCheckpoint{text-decoration:underline;text-underline-offset:4px}
+#missionEnd{font-size:24px;line-height:1;min-width:30px}
+header,header nav{flex-wrap:wrap}
+@media(max-width:940px){
+ header nav{justify-content:space-between;gap:4px 12px}
+}
+@media(max-width:520px){
+ #missionAction{float:none;justify-content:space-between;margin:0}
+ #scenarios{font-size:14px}
+}
