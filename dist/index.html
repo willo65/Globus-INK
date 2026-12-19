@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="./scenarios.css">
 <title>GLOBUS — Soyuz INK-2S</title>
+<link rel="stylesheet" href="./iss.css">
 <link rel="stylesheet" href="./style.css">
 <header><svg viewBox="0 0 52 48" width="48" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="26" cy="24" r="17"/><ellipse cx="26" cy="24" rx="27" ry="7" transform="rotate(-35 26 24)"/><circle cx="44" cy="11" r="4" fill="#ff7942" stroke="none"/></svg><h1>GLOBUS</h1><span>SOYUZ &nbsp;/&nbsp; INK-2S</span><nav><button id="solo" title="Instrument only (F)" aria-label="Instrument only"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button><button id="sound" aria-label="Mechanism sound" aria-keyshortcuts="M" aria-pressed="false" title="Enable mechanism sound (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="mute" d="m16 10 5 5m0-5-5 5"/><path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg><span>Sound</span></button><button id="english" aria-pressed="false">English labels</button>
 <button id="missions" aria-haspopup="dialog">Missions</button>
@@ -72,7 +73,7 @@
 <button id="reset" aria-label="Reset orbit"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10a8.4 8.4 0 1 1 1 7M4 4v6h6"/></svg></button>
 <div class="track"><div><span id="time"></span><span id="phase"></span></div><input id="seek" type="range" min="0" max="360" step="any" aria-label="Drive travel in degrees"></div>
 <div id="rates"><button>1×</button><button>10×</button><button aria-pressed="true">60×</button><button>120×</button></div><button id="quick" aria-label="Instrument settings">Settings</button></footer>
-<div class="below"><span id="notice"></span><div><button id="layer" disabled>Loading…</button><button id="stations" disabled>Stations</button><button id="expand">Enlarge globe</button></div></div>
+<div class="below"><span id="notice"></span><div><button id="layer" disabled>Loading…</button><button id="stations" disabled>Stations</button><button id="openISS" aria-haspopup="dialog">ISS tracker</button><button id="expand">Enlarge globe</button></div></div>
 </main>
 <dialog><button id="close" aria-label="Close">×</button><h2>Operating the INK-2S</h2>
 <p>Choose <b>English labels</b> to identify the controls. Drag a knob up or down, or focus it and use the arrow keys. For exact values, open <b>Settings</b>. Use the expand icon or F for an instrument-only view. Space toggles playback. Press Escape to return.</p>
@@ -163,4 +164,37 @@
 <div class="modes" role="group" aria-label="Select mode and close">
 <button id="chooseLanding">Landing</button><button id="chooseEarth">Earth</button><button id="chooseOff">Off</button>
 </div><button id="apply">Back to instrument</button></dialog>
+<dialog id="iss" aria-labelledby="issTitle">
+<button id="issClose" class="close" aria-label="Close ISS tracker">×</button>
+<div class="issLayout">
+<div class="issChart">
+<div class="issGlobe" aria-hidden="true">
+<canvas id="issMap" width="768" height="768"></canvas>
+<canvas id="issTrail" width="768" height="768"></canvas>
+</div>
+<div class="issLegend"><span>−15 min</span><b>North up</b><span>+15 min</span></div>
+</div>
+<section>
+<small>MODERN VIEW &nbsp; / &nbsp; NORAD 25544</small>
+<h2 id="issTitle">ISS ground track</h2>
+<div id="issMode"></div>
+<time id="issTime"></time>
+<dl>
+<dt>Latitude</dt><dd id="issLat"></dd>
+<dt>Longitude</dt><dd id="issLon"></dd>
+<dt>Altitude</dt><dd id="issAlt"></dd>
+<dt>Inertial speed</dt><dd id="issSpeed"></dd>
+</dl>
+<p id="issSource"></p>
+<div id="issSample"><label for="issSeek">Explore one orbit <span id="issOffset"></span></label>
+<input id="issSeek" type="range" min="0" max="1000" value="0"></div>
+<div class="issActions"><button id="issLive">Track now</button><button id="issOffline">2019 example</button></div>
+<p id="issStatus" role="status"></p>
+<details id="issManual"><summary>Use your own ISS elements</summary>
+<label for="issInput">Paste a current two-line element set (TLE)</label>
+<textarea id="issInput" rows="3" maxlength="320" spellcheck="false" autocapitalize="off"></textarea>
+<button id="issUse">Use pasted data</button></details>
+<p>Track now requests elements once from <a href="https://wheretheiss.at/w/developer" target="_blank" rel="noopener noreferrer">Where the ISS at?</a> The SGP4 estimate uses your clock. The INK-2S stays paused.</p>
+</section></div>
+</dialog>
 <script type="module" src="./app.mjs"></script></html>

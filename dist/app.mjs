@@ -363,6 +363,18 @@ function setSpeed(rate){
  for(const other of $('rates').children)other.setAttribute('aria-pressed',parseInt(other.textContent)===rate)
 }
 for(const b of $('rates').children)b.onclick=()=>setSpeed(parseInt(b.textContent))
+$('openISS').onclick=async()=>{
+ toggle(false)
+ const dialog=$('iss')
+ $('issClose').onclick=()=>dialog.close()
+ dialog.showModal()
+ try{
+   const {openTracker}=await import('./iss-view.mjs')
+   if(dialog.open)openTracker()
+ }catch{
+   $('issStatus').textContent='Tracker unavailable. Reload to try again.'
+ }
+}
 $('guide').onclick=()=>{toggle(false);document.querySelector('dialog').showModal()}
 $('close').onclick=()=>document.querySelector('dialog').close()
 document.onvisibilitychange=()=>{
