@@ -69,12 +69,13 @@ assert.equal(light.duration,0)
 for(let u=0;u<360;u++)assert(!indicator({...light,u,offset:0}).dark)
 console.log('Two orbits of wheel overlap, wrap, duration stops and shaft coupling passed')
 
-import {mechanism,setStop,moveMotor,indication,displayed} from './dist/landing.mjs'
+import {mechanism,setStop,setDescent,moveMotor,indication,displayed} from './dist/landing.mjs'
 for(const angle of [1,95,120,180]){
   const motor=mechanism()
   const orbit={...initial(),offset:15,a:-18}
   const reference={...orbit}
   setStop(motor,angle)
+  setDescent(motor,0) // Reproduce the original angle-only display.
   motor.selected=true
   moveMotor(motor,angle/60)
   near(motor.travel,angle/2)
@@ -114,7 +115,7 @@ checkCenter(physical(corrected),51+46/60,90)
 align(corrected,'daily',-179.999)
 checkCenter(physical(corrected),51+46/60,-179.999)
 for(const travel of [0,30,75,120,180]){
-  const view=physical(displayed(corrected,{travel}))
+  const view=physical(displayed(corrected,{...mechanism(),angle:180,travel}))
   const {lat,lon}=position(view)
   checkCenter(view,lat,lon)
   for(const [l,b] of [[90,50],[37.62,55.75],[-95.37,29.76],[139.69,35.68],[-179.99,-20]]){
@@ -136,7 +137,7 @@ advance(counter,552)
 near(turns(counter),0)
 advance(counter,5520)
 near(turns(counter),1)
-near(turns(displayed(counter,{travel:135})),1)
+near(turns(displayed(counter,{...mechanism(),angle:135,travel:135})),1)
 console.log('Revolution register initialization, rollover and motor isolation passed')
 
 // A center-only test cannot detect a 90 degree rotation about the sightline.

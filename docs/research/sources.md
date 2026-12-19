@@ -22,6 +22,12 @@ Use the IDs below to trace a behavior back to its source. These notes distinguis
 
 **[K3] [Shirriff, Reverse-engineering the Globus INK](https://www.righto.com/2023/03/reverse-engineering-globus-ink-soviet.html)** — Follow the annotated controls, then the cam, differentials, latitude and longitude sections. Notes 2, 6, 9, 12–14 matter for implementation. Supersedes the early light/shadow drive hypothesis. Some numerical values come from S1, and some gear counts are expressly estimates.
 
+## Landing exercise
+
+**[L1] [Anatoly Zak, Mission of Soyuz TMA-16M](https://www.russianspaceweb.com/iss_soyuz_tma16m.html)** — The planned September 12, 2015 timeline uses degrees and minutes. Compare the decimal conversions in [SpaceFlight, July 2018, Table 1](https://bis-space.com/membership/spaceflight/2018/Spaceflight-v60-no07-July-2018-SubsCopy_rrgh98.pdf#page=33), derived from the same plan. Use this later mission for the worked example only.
+
+**[L2] [JPL Solar System Dynamics, Astrodynamic Parameters](https://ssd.jpl.nasa.gov/astro_par.html)** — Mean sidereal day used for terrestrial spin during the hypothetical descent. S1's daily train also includes orbital precession.
+
 ## Specimen comparison
 
 **[B1] [Bonhams, Space History, 20 July 2016, lot 15](https://electronicsandbooks.com/edt/manual/Art/Auction/Bonhams/2016/20160720%20S-23378-0-1%20Space%20History%20%5B34%5D.pdf#page=16)** — Catalogue describes a Soyuz-3-associated INK-2S, paper map gores and approximate dimensions. A useful scale check. Treat provenance as the seller's attribution until independently corroborated.

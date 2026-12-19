@@ -12,6 +12,7 @@
 | What will a visitor actually do? | [17 front-panel features and an initialization exercise](panel.md) |
 | How do we tell whether it moves correctly? | [Kinematics, conventions and nine checkpoints](kinematics.md) |
 | Which stations are on the globe? | [Nine stickers, seven land stations and two ships](stations.md) |
+| How does the landing estimate work? | [Two rotations and a worked flight-plan example](landing.md) |
 | What would the drive sound like? | [Mechanism sound and listening checks](sound.md) |
 | What did the hardware checks change? | [Phase 7 validation and remaining assumptions](validation.md) |
 | Where does each claim come from? | [Source register with page and section references](sources.md) |

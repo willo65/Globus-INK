@@ -75,7 +75,7 @@
 <p>These sounds are synthesized from the <a href="https://www.righto.com/2023/03/reverse-engineering-electronics-in.html" target="_blank" rel="noopener">documented mechanism</a>. Their pitch and loudness are estimates.</p>
 <h3>Reading the panel</h3>
 <p><b>Д</b> is east longitude and <b>Ш</b> is latitude. Read both at the fixed red index. Blue is north, yellow south. The two knobs below the globe control shadow duration (left) and entry (right).</p>
-<p>The upper left switch on the control side has three detents. Select the lettering or drag the switch sideways. <b>МП</b> shows the landing offset, <b>З</b> tracks Earth and <b>ОТКЛ.</b> switches the drive off.</p>
+<p>The upper left switch on the control side has three detents. Select the lettering or drag the switch sideways. <b>МП</b> shows the estimated landing point, <b>З</b> tracks Earth and <b>ОТКЛ.</b> switches the drive off.</p>
 <p>Click the pointer below <b>ПЕРИОД</b> to choose units, tenths or hundredths. Drag its central knob to change the selected place. White drums show whole minutes, red drums show fractions. Clicking a number window opens its exact setting.</p>
 <p>The scalloped outer wheel marked <b>ОРБИТА</b> changes orbital position. Its central knob turns Earth independently. The two rightmost knobs set <b>ВИТКИ</b> (revolutions to tenths) and <b>УГОЛ ПОСАДКИ</b> (landing angle in degrees).</p>
 <p>The counter takes its drive before the alignment knob and landing motor, so turning the globe by hand leaves the count alone. We assume it rolls from 999.9 to 000.0.</p>
@@ -95,7 +95,10 @@
 <h3>Landing display · МП</h3>
 <p>In Earth or Off, turn the lower right knob to set the motor stop. Select <b>МП</b> to drive the globe forward. The Место посадки (landing place) lamp lights when the mechanism reaches its stop. The globe, coordinate scales and shadow wheel show the shifted position while the orbit keeps advancing.</p>
 <p>Select <b>З</b> to reverse the motor back to the current ground track. You can reverse during travel. Pause freezes both drives. Off holds the mechanism where it is. Return fully to Earth before adjusting the shafts or scrubbing the timeline.</p>
-<p><b>Demonstration only.</b> The 120° starting angle, 1–180° range, 30° per real second travel and behavior during interruptions are exhibit choices. Time scale changes orbital motion only. The display omits any extra Earth rotation during descent. These coordinates illustrate a mechanical offset and cannot predict a touchdown.</p>
+<p>In <b>Settings</b>, compare the current ground position with the estimate if braking started now. The landing angle advances the globe along the orbit. As Earth turns under that path, the indicated longitude shifts west. Set both descent fields to zero to isolate the angle alone.</p>
+<p><b>Try the TMA-16M example.</b> With the motor home, open Settings and load the example. Compare the two rows before selecting Landing. The globe takes 4.8 seconds to turn 144° while the orbit continues at 1×. The indicated point will move past the paused estimate.</p>
+<p>The <a href="https://www.russianspaceweb.com/iss_soyuz_tma16m.html" target="_blank" rel="noopener">2015 flight plan</a> gives 52 minutes 13 seconds from braking to touchdown. We fitted the angle from its endpoints to illustrate the geometry. This later mission provides a comparison only.</p>
+<p><b>Exhibit assumptions.</b> The <a href="https://cosmoworld.ru/spaceencyclopedia/publications/soyuz7.pdf#page=31" target="_blank" rel="noopener">technical description</a> gives both rotations. The exact gearing is uncertain. Descent time is a simulator setting. We assume uniform coupling, a 120° stop, 40 minutes of descent, a 1–180° range and 30° of motor travel per real second. The model cannot guide a real landing.</p>
 <h3>Reading the shadow dial</h3>
 <p>Read the color at the red zero on the right. Ivory means sunlight, black means shadow. A boundary moves from left to right toward zero. If it lines up with the red 5, expect a change in about five minutes. Blue ticks on the two moving wheels are 2% of an orbit apart. The fixed red scale assumes a 92-minute orbit here.</p>
 <p><b>Entry</b> sets where shadow begins as a percentage of the orbit from the ascending equator crossing. <b>Duration</b> sets how much of each orbit is dark, from 0% to 50%. Drag or use arrow keys for 1% steps, Shift for 0.1%. These are manual settings, independent of longitude.</p>
@@ -117,10 +120,19 @@
 </section></div>
 </dialog>
 <dialog id="settings"><button id="done" class="close" aria-label="Close settings">×</button><h2>Instrument settings</h2>
-<p>Adjust the paused instrument. Choose a mode to switch the drive, or return to the panel to stay paused.</p>
+<p>Choose a mode or return to the instrument to stay paused.</p>
 <label for="period">Period in minutes</label>
 <div class="edit"><select id="step" aria-label="Period step"><option>1</option><option>0.1</option><option selected>0.01</option></select><button id="minus" aria-label="Decrease period">−</button><input id="period" type="number" min="86.85" max="96.85" step="0.01" value="92.00"><button id="plus" aria-label="Increase period">+</button></div>
-<div class="fields"><label>Orbital angle<small id="angle"></small><input id="edit_orbit" type="number" inputmode="decimal" step=".01"></label><label>Longitude east<small id="dailyValue"></small><input id="edit_daily" type="number" inputmode="decimal" step=".01"></label><label>Revolutions<small id="revValue"></small><input id="edit_rev" type="number" inputmode="decimal" step=".1"></label><label>Landing angle<small id="setting"></small><input id="edit_stop" type="number" inputmode="decimal" step="1"></label><label>Shadow entry (%)<small id="entryValue"></small><input id="edit_entry" type="number" inputmode="decimal" step=".1"></label><label>Duration (%)<small id="durationValue"></small><input id="edit_duration" type="number" inputmode="decimal" step=".1"></label></div><p id="lock"></p>
+<div class="fields"><label>Orbital angle<small id="angle"></small><input id="edit_orbit" type="number" inputmode="decimal" step=".01"></label><label>Longitude east<small id="dailyValue"></small><input id="edit_daily" type="number" inputmode="decimal" step=".01"></label><label>Revolutions<small id="revValue"></small><input id="edit_rev" type="number" inputmode="decimal" step=".1"></label><label>Landing angle (°)<small id="setting"></small><input id="edit_stop" type="number" min="1" max="180" inputmode="decimal" step="1"></label><label>Shadow entry (%)<small id="entryValue"></small><input id="edit_entry" type="number" inputmode="decimal" step=".1"></label><label>Duration (%)<small id="durationValue"></small><input id="edit_duration" type="number" inputmode="decimal" step=".1"></label></div><p id="lock"></p>
+<section id="forecast" aria-labelledby="estimateTitle">
+<div class="forecastHead"><h3 id="estimateTitle">Landing estimate</h3><button id="example">Load TMA-16M example</button></div>
+<div class="descent"><span>Descent</span>
+<label><input id="descentMin" aria-label="Descent minutes" type="number" inputmode="numeric" min="0" max="99" step="1"> min</label>
+<label><input id="descentSec" aria-label="Descent seconds" type="number" inputmode="numeric" min="0" max="59" step="1"> sec</label>
+<output id="spin" for="descentMin descentSec"></output></div>
+<div class="fixes" aria-live="polite"><span>Current position</span><span id="presentFix"></span><span>If braking now</span><strong id="landingFix"></strong></div>
+<p id="exampleNote" hidden>2015 flight plan · 47.35° N, 69.57° E. The 144° angle is fitted to the planned endpoints. Playback is set to 1×.</p>
+</section>
 <label id="soundLevel">Sound volume <input id="volume" type="range" min="0" max="100" step="5" value="60"><output id="level" for="volume">60%</output></label>
 <div class="modes" role="group" aria-label="Select mode and close">
 <button id="chooseLanding">Landing</button><button id="chooseEarth">Earth</button><button id="chooseOff">Off</button>

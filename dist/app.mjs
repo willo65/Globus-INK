@@ -2,7 +2,7 @@ import {instrumentSound} from './sound.mjs'
 import {gauges,setTurns} from './face.mjs'
 import {loadMap,projectionMatrix} from './map.mjs'
 import {stations,firstStation,stationView,projectStations,paintStations,pickStation} from './stations.mjs'
-import {mechanism,setStop,moveMotor,indication,displayed} from './landing.mjs'
+import {mechanism,setStop,setDescent,westward,moveMotor,indication,displayed} from './landing.mjs'
 import {adjust} from './shadow.mjs'
 import {showShadow} from './dial.mjs'
 import {advance,frame,rad,position,physical,align,ready,wrap,daily} from './orbit.mjs'
@@ -117,6 +117,12 @@ function reset(){
  state={turnBias:0,entry:12.5,duration:35,u:0,offset:0,a:0,time:0,period:Math.round(100*Number($('period').value))}
  origin=0;history=[{...state}];fraction=0;last=performance.now();render()
 }
+const latitude=lat=>Math.abs(lat).toFixed(2)+'° '+(Math.abs(lat)<.005?'':lat<0?'S':'N')
+const longitude=lon=>(Number(lon.toFixed(2))%360).toFixed(2)+'° E'
+function coordinates(view){
+ const {lat,lon}=position(physical(view))
+ return latitude(lat)+'  '+longitude(lon)
+}
 function render(){
  const shown=displayed(state,motor)
  const actual=physical(shown)
@@ -137,8 +143,8 @@ function render(){
      'Aligned. Switch the drive to З (Earth) to begin tracking.'
    if($('hint').textContent!==hint)$('hint').textContent=hint
  }
- $('lat').textContent=Math.abs(lat).toFixed(2)+'° '+(Math.abs(lat)<.005?'':lat<0?'S':'N')
- $('lon').textContent=(Number(lon.toFixed(2))%360).toFixed(2)+'° E'
+ $('lat').textContent=latitude(lat)
+ $('lon').textContent=longitude(lon)
  const t=Math.round(state.time)
  $('time').textContent=[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(v=>String(v).padStart(2,'0')).join(':')
  $('phase').textContent='Travel '+(state.u-origin).toFixed(1)+'°'
@@ -174,8 +180,12 @@ function panel(){
  }
  $('lamp').setAttribute('data-lit',lit)
  $('lamp').setAttribute('aria-label','Landing stop lamp '+(lit?'on':'off'))
- $('travel').textContent=engaged?(drive&&running?phase:'Held')+' '+motor.travel.toFixed(1)+'°':'Motor home'
- $('notice').textContent=engaged?'Angle demonstration only · No descent correction':'Drag knobs vertically · Click a number window to set it'
+ $('travel').textContent=engaged?(drive&&running?'Motor':'Held')+' '+motor.travel.toFixed(1)+'°':'Motor home'
+ const duration=Math.floor(motor.descent/60)+'m '+String(motor.descent%60).padStart(2,'0')+'s'
+ const modeLabel=lit?'Landing estimate':drive&&running?'In transit':'Motor held'
+ $('notice').textContent=engaged
+   ?modeLabel+' · '+duration+' descent · '+westward(motor).toFixed(2)+'° west'
+   :'Drag knobs vertically · Click a number window to set it'
 }
 function branch(){
  history=history.filter(s=>s.u<state.u)
@@ -305,10 +315,11 @@ function setPeriod(value){
 $('period').onchange=e=>setPeriod(e.target.value?Math.round(e.target.value*100):state.period)
 $('minus').onclick=()=>setPeriod(state.period-Number($('step').value)*100)
 $('plus').onclick=()=>setPeriod(state.period+Number($('step').value)*100)
-for(const b of $('rates').children)b.onclick=()=>{
- speed=parseInt(b.textContent)
- for(const other of $('rates').children)other.setAttribute('aria-pressed',other===b)
+function setSpeed(rate){
+ speed=rate
+ for(const other of $('rates').children)other.setAttribute('aria-pressed',parseInt(other.textContent)===rate)
 }
+for(const b of $('rates').children)b.onclick=()=>setSpeed(parseInt(b.textContent))
 $('guide').onclick=()=>{toggle(false);document.querySelector('dialog').showModal()}
 $('close').onclick=()=>document.querySelector('dialog').close()
 document.onvisibilitychange=()=>{
@@ -439,18 +450,57 @@ $('english').onclick=()=>{
  $('english').setAttribute('aria-pressed',String(enabled))
  $('unit').classList.toggle('translated',enabled)
 }
+// Both rows use the same instant, even while the motor is between stops.
+function forecast(){
+ $('presentFix').textContent=coordinates(state)
+ $('landingFix').textContent=coordinates(displayed(state,motor,motor.angle))
+ $('spin').textContent=westward(motor,motor.angle).toFixed(2)+'° west'
+}
+function fillSettings(){
+ for(const key of manual)$('edit_'+key).value=$(key).getAttribute('aria-valuenow')
+ $('descentMin').value=Math.floor(motor.descent/60)
+ $('descentSec').value=motor.descent%60
+ forecast()
+}
+for(const [id,max] of [['descentMin',99],['descentSec',59]]){
+ const field=$(id)
+ field.oninput=()=>{
+   if(field.value==='' || indication(motor)!=='Earth')return
+   const value=Math.min(max,Math.max(0,Math.round(Number(field.value))))
+   setDescent(motor,id==='descentMin'?60*value+motor.descent%60:60*Math.floor(motor.descent/60)+value)
+   $('exampleNote').hidden=true
+   forecast()
+ }
+ field.onchange=fillSettings
+}
+$('example').onclick=()=>{
+ if(drill||indication(motor)!=='Earth')return
+ // TMA-16M planned retrofire, ascending. The angle is fitted to the
+ // endpoints as described in docs/research/landing.md.
+ align(state,'orbit',288.10)
+ align(state,'daily',318.10)
+ setStop(motor,144)
+ setDescent(motor,52*60+13)
+ setSpeed(1)
+ branch();render();fillSettings()
+ $('exampleNote').hidden=false
+}
 function settings(focus){
  toggle(false)
  const locked=indication(motor)!=='Earth'
  for(const name of manual){
    const field=$('edit_'+name)
-   field.value=$(name).getAttribute('aria-valuenow')
    field.disabled=locked
    field.onchange=()=>{
      if(field.value!=='')changes[name](Number(field.value))
-     for(const key of manual)$('edit_'+key).value=$(key).getAttribute('aria-valuenow')
+     $('exampleNote').hidden=true
+     fillSettings()
    }
  }
+ $('exampleNote').hidden=true
+ $('example').disabled=locked||drill
+ $('descentMin').disabled=$('descentSec').disabled=locked
+ fillSettings()
  $('chooseLanding').disabled=$('landing').disabled
  for(const mode of ['Earth','Landing','Off']){
    const item=$('choose'+mode)
@@ -460,7 +510,7 @@ function settings(focus){
      selectMode(mode.toLowerCase())
    }
  }
- $('lock').textContent=locked?'Return the motor to Earth to unlock the shafts.':''
+ $('lock').textContent=locked?'Select Earth and wait for the motor to return home to unlock these settings.':''
  $('settings').showModal()
  if(focus&&!$(focus).disabled)$(focus).select()
 }

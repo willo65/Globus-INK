@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {frame,physical,align,advance,wrap} from './dist/orbit.mjs'
-import {displayed} from './dist/landing.mjs'
+import {mechanism,displayed} from './dist/landing.mjs'
 import {basis,projectionMatrix,uv} from './dist/map.mjs'
 import {stations,firstStation,projectStations,pickStation,stationView,radius} from './dist/stations.mjs'
 
@@ -52,7 +52,7 @@ for(const lon of [-179.9,0,90,179.9]){
   for(let step=0;step<92;step++){
     const before={...s}
     for(const travel of [0,74,120]){
-      const actual=physical(displayed(s,{travel}))
+      const actual=physical(displayed(s,{...mechanism(),travel}))
       const project=frame(actual),m=basis(actual)
       for(const mark of projectStations(project,1)){
         const [a,b,c,d]=mark.axes

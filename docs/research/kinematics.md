@@ -57,7 +57,7 @@ At the end of the orbit the equator returns under the crosshair about 23.392° w
 - On a period change, preserve both accumulated angles, then advance at the new rate. A formula that multiplies all historical elapsed time by the new rate produces an impossible jump.
 - Exercise 0°, 90°, 180° and 270° orbital phase, both equator crossings, the zero meridian, and both period limits. Check that changing only a preserves latitude. Pause and resume must not replay paused wall time.
 - Distinguish the demonstration pause from the historical OFF switch. Start with frozen drives when off per C1. K2 leaves some power-path ambiguity. Verify before simulating exceptional switch sequences.
-- Separate landing offset from the underlying running state. S1 p. 31 describes a shift along the orbit and Earth rotation during descent. K3 note 14 leaves the exact gearing uncertain. Record the landing angle and descent time as distinct quantities. Do not infer a ballistic time law from the orbit period. Defer a numeric landing prediction.
+- Separate landing offset from the underlying running state. S1 p. 31 describes a shift along the orbit and Earth rotation during descent. K3 note 14 leaves the exact gearing uncertain. Record the landing angle and descent time as distinct quantities. Do not infer a ballistic time law from the orbit period. [Phase 10](landing.md) models the two rotations with an explicit descent interval and a provisional coupling.
 - S1 pp. 32–33 quotes spatial errors of 100 km for current position, 150 km for landing and 200 km on return. These are historical bounds in that account, not software tolerances or noise to inject.
 
 ## First deliverable after approval
