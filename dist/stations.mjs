@@ -1,5 +1,5 @@
 // Choose the sticker shown when the Stations viewer opens (1–9).
-export const firstStation = 1
+export const firstStation = 7
 
 import {rad} from './orbit.mjs'
 
