@@ -1,0 +1,44 @@
+#iss{width:min(95vw,960px);max-width:95vw;max-height:94svh;padding:24px;background:#20292b;color:#f3eddb;color-scheme:dark}
+#issClose{position:absolute;right:14px;top:14px;z-index:1}
+.issLayout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:30px;align-items:center}
+.issLayout section,.issChart{min-width:0}
+.issGlobe{position:relative;isolation:isolate;overflow:hidden;border-radius:50%;aspect-ratio:1;background:#1b4251;box-shadow:0 0 0 4px #11191c,0 4px 15px #03080980}
+.issGlobe canvas,.issGlobe:after{position:absolute;inset:0;width:100%;height:100%}
+.issGlobe:after{content:"";box-shadow:inset -12px -14px 36px #0007,inset 8px 8px 22px #ffffff24;border-radius:50%}
+.issLegend,.issActions,#issSample label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.issLegend{margin-top:17px;flex-wrap:wrap;white-space:nowrap;font:13px var(--mono);color:#e7e4da}
+.issLegend span:before{display:inline-block;content:"";width:24px;vertical-align:middle;border-top:3px dashed #ff914c;margin-right:6px}
+.issLegend span:last-child:before{border-top-style:solid}
+#iss small{display:block;font:bold 12px var(--mono);letter-spacing:.08em;color:#ffb889;margin-right:28px}
+#iss h2{font-size:25px;margin:3px 32px 11px 0;line-height:1.15}
+#issMode{color:#ffbb8c;font-weight:bold}
+#issMode[data-live=true]{color:#9ee7c4}
+#iss time,#iss dd{font:16px var(--mono)}
+#iss dl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;padding:10px 0;border-block:1px solid #516164;margin:12px 0}
+#iss dt{font-size:14px;color:#cad3d2}
+#iss dd{margin:0;text-align:right}
+#iss p,#issSample,#issManual{font-size:14px;line-height:1.45;color:#cbd7d7}
+#iss p{margin:8px 0 0}
+#iss #issSource{font:13px/1.5 var(--mono)}
+#iss #issStatus{color:#ffbe97}
+#issSample{margin-top:10px}
+#issOffset{font-family:var(--mono)}
+#issSeek{width:100%;accent-color:var(--orange);height:24px;margin:0}
+.issActions{margin-top:10px;flex-wrap:wrap}
+.issActions button,#issUse{border:1px solid #819091;color:#f1efe6;border-radius:5px;padding:10px 12px;min-height:42px;font-size:14px}
+.issActions button{flex:auto}
+#issLive{background:#ffad77;border-color:#ffad77;color:#142326;font-weight:bold}
+#iss button:enabled:hover{filter:brightness(1.16);text-decoration:underline}
+#iss summary{padding:9px 0;cursor:pointer}
+#iss textarea{display:block;width:100%;padding:6px;font:13px var(--mono);margin:4px 0 8px}
+#iss a{color:#ffd3b1}
+@media(max-width:760px){
+ .below div{flex-wrap:wrap;justify-content:center}
+ #iss{padding:18px;width:min(95vw,480px)}
+ .issLayout{display:block}
+ .issChart{width:min(100%,42svh);margin:18px auto 20px}
+ .issGlobe{max-width:90%;margin:auto}
+ .issLegend{font-size:12px;flex-wrap:wrap;justify-content:center;gap:12px}
+ .issLegend span:before{width:14px}
+ #iss small{margin-right:0}
+}
