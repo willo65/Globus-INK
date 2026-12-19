@@ -65,6 +65,7 @@ export function gauges(s,lat,lon,motor){
  get('periodPointer').style.setProperty('background-position-x',index*50+'%')
  get('place').setAttribute('aria-label','Period step '+place+' minutes. Click to change.')
  get('periodKnob').setAttribute('aria-valuenow',s.period/100)
+ get('periodKnob').setAttribute('aria-valuetext',(s.period/100).toFixed(2)+' minutes')
  get('periodKnob').style.setProperty('--turn',s.period*3.6+'deg')
  const count=Math.round(turns(s)*1e9)/1e8
  const tenths=Math.floor(count+1e-8)%10000
@@ -73,6 +74,7 @@ export function gauges(s,lat,lon,motor){
  drums('revDigits',tenths,4,3,-1,roll)
  drums('landingDigits',motor.angle,3,-1)
  get('rev').setAttribute('aria-valuenow',tenths/10)
+ get('rev').setAttribute('aria-valuetext',(tenths/10).toFixed(1)+' revolutions')
  get('rev').style.setProperty('--turn',s.turnBias*360+'deg')
  get('revValue').textContent=(tenths/10).toFixed(1)
  get('dailyValue').textContent=(Number(lon.toFixed(2))%360).toFixed(2)

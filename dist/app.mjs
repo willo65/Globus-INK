@@ -136,6 +136,7 @@ function render(){
  for(const [key,value] of [['orbit',angle],['daily',Number(lon.toFixed(2))%360]]){
    $(key).style.setProperty('--turn',(key==='orbit'?state.offset:state.a+360*state.time/daily)+'deg')
    $(key).setAttribute('aria-valuenow',value)
+   $(key).setAttribute('aria-valuetext',value+(key==='daily'?' degrees east':' degrees'))
  }
  if(drill){
    const hint=completed?'Setup complete. At the original settings, the next ascending crossing is 21.74° E.':
@@ -151,6 +152,7 @@ function render(){
  $('time').textContent=[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(v=>String(v).padStart(2,'0')).join(':')
  $('phase').textContent='Travel '+(state.u-origin).toFixed(1)+'°'
  $('seek').value=state.u-origin
+ $('seek').setAttribute('aria-valuetext',$('phase').textContent+' at '+$('time').textContent)
  showShadow(shown)
  globe(actual)
 }
@@ -167,16 +169,21 @@ function panel(){
  const lit=drive && phase==='At stop'
  $('status').textContent=!drive?'Drive off':!running?'Paused':engaged?phase:'Tracking'
  document.body.classList.toggle('off',!drive)
- for(const id of ['landing','earth','off'])$(id).setAttribute('aria-pressed',id===mode)
+ for(const name of ['Landing','Earth','Off']){
+   const id=name.toLowerCase()
+   $(id).setAttribute('aria-pressed',id===mode)
+   $('tap'+name).setAttribute('aria-pressed',id===mode)
+ }
  $('modeDial').setAttribute('aria-label','Mode switch · '+mode)
  $('modePointer').style.setProperty('background-position-x',mode==='landing'?'0%':mode==='earth'?'50%':'100%')
- $('landing').disabled=drill&&!completed
+ $('tapLanding').disabled=$('landing').disabled=drill&&!completed
  $('play').disabled=!drive
  $('seek').disabled=!drive||engaged
  $('play').ariaLabel=running?'Pause':'Play'
  $('setting').textContent=motor.angle+'°'
  $('stop').style.setProperty('--turn',(motor.angle*1.5-135)+'deg')
  $('stop').setAttribute('aria-valuenow',motor.angle)
+ $('stop').setAttribute('aria-valuetext',motor.angle+' degrees')
  for(const id of ['orbit','daily','entry','duration','stop','rev']){
    $(id).setAttribute('aria-disabled',engaged)
  }
@@ -302,7 +309,19 @@ function selectMode(mode){
  branch()
  toggle(true);render()
 }
-for(const mode of ['landing','earth','off'])$(mode).onclick=()=>selectMode(mode)
+for(const name of ['Landing','Earth','Off']){
+ const mode=name.toLowerCase()
+ $('tap'+name).onclick=$(mode).onclick=()=>selectMode(mode)
+}
+const panelZoom=$('panelZoom')
+panelZoom.onclick=()=>{
+ const zoomed=panelZoom.getAttribute('aria-pressed')!=='true'
+ panelZoom.setAttribute('aria-pressed',zoomed)
+ const view=$('panelView')
+ view.classList.toggle('magnified',zoomed)
+ view.tabIndex=zoomed?0:-1
+ view.scrollLeft=0
+}
 const manual=['orbit','daily','entry','duration','stop','rev']
 const changes={}
 for(const key of [...manual,'periodKnob']){
@@ -581,7 +600,7 @@ function instrumentOnly(enabled){
  solo=enabled
  document.body.classList.toggle('solo',solo)
  $('feedback').textContent=''
- if(!solo)$('solo').focus()
+ $(solo?'unit':'solo').focus()
 }
 $('solo').onclick=()=>instrumentOnly(true)
 $('leave').onclick=()=>instrumentOnly(false)
@@ -589,8 +608,8 @@ document.onkeydown=e=>{
  if(document.querySelector('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey)return
  if(e.key.toLowerCase()==='m'&&!e.repeat)sound.onclick()
  if(e.key==='Escape'&&solo)instrumentOnly(false)
- if(e.key.toLowerCase()==='f')instrumentOnly(!solo)
- if(e.code==='Space'&&!e.repeat&&drive&&(!e.target.closest('button,input,select')||solo)){
+ if(e.key.toLowerCase()==='f'&&!e.repeat)instrumentOnly(!solo)
+ if(e.code==='Space'&&!e.repeat&&drive&&!e.target.closest('button,input,select,a')){
    e.preventDefault();$('play').onclick()
  }
 }
@@ -614,4 +633,6 @@ if(ctx){
    el.onpointerleave=()=>{$('feedback').textContent=''}
  }
 }
-reset();toggle(!matchMedia('(prefers-reduced-motion: reduce)').matches);requestAnimationFrame(animate)
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+reducedMotion.addEventListener?.('change',event=>{if(event.matches)toggle(false)})
+reset();toggle(!reducedMotion.matches);requestAnimationFrame(animate)
