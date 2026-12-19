@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GLOBUS — Soyuz INK-2S</title>
 <link rel="stylesheet" href="./style.css">
-<header><svg viewBox="0 0 52 48" width="48" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="26" cy="24" r="17"/><ellipse cx="26" cy="24" rx="27" ry="7" transform="rotate(-35 26 24)"/><circle cx="44" cy="11" r="4" fill="#ff7942" stroke="none"/></svg><h1>GLOBUS</h1><span>SOYUZ &nbsp;/&nbsp; INK-2S</span><nav><button id="solo" title="Instrument only (F)" aria-label="Instrument only"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button><button id="english" aria-pressed="false">English labels</button><button id="exercise">Setup drill</button><button id="guide">Field guide</button></nav></header>
+<header><svg viewBox="0 0 52 48" width="48" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="26" cy="24" r="17"/><ellipse cx="26" cy="24" rx="27" ry="7" transform="rotate(-35 26 24)"/><circle cx="44" cy="11" r="4" fill="#ff7942" stroke="none"/></svg><h1>GLOBUS</h1><span>SOYUZ &nbsp;/&nbsp; INK-2S</span><nav><button id="solo" title="Instrument only (F)" aria-label="Instrument only"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button><button id="sound" aria-label="Mechanism sound" aria-keyshortcuts="M" aria-pressed="false" title="Enable mechanism sound (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="mute" d="m16 10 5 5m0-5-5 5"/><path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg><span>Sound</span></button><button id="english" aria-pressed="false">English labels</button><button id="exercise">Setup drill</button><button id="guide">Field guide</button></nav></header>
 <main>
 <button id="leave" aria-label="Exit instrument view" title="Exit instrument view (Esc)">×</button>
 <aside hidden id="card"><button id="exit" aria-label="End drill">×</button><b>GROUND CALL &nbsp; / &nbsp; TRAINING</b>
@@ -69,6 +69,10 @@
 </main>
 <dialog><button id="close" aria-label="Close">×</button><h2>Operating the INK-2S</h2>
 <p>Choose <b>English labels</b> to identify the controls. Drag a knob up or down, or focus it and use the arrow keys. For exact values, open <b>Settings</b>. Use the expand icon or F for an instrument-only view. Space toggles playback. Press Escape to return.</p>
+<h3>Listening to the mechanism</h3>
+<p>Choose <b>Sound</b> or press <b>M</b>, including in instrument-only view. Adjust volume in Settings. Sound starts muted on every visit.</p>
+<p>At 1×, listen for the ratchets pulling in and releasing once a second. At faster speeds you still hear one cycle per real second. Select <b>МП</b> to hear the motor drive to its stop. Select <b>З</b> to hear it reverse. With power off, you can still hear the manual controls.</p>
+<p>These sounds are synthesized from the <a href="https://www.righto.com/2023/03/reverse-engineering-electronics-in.html" target="_blank" rel="noopener">documented mechanism</a>. Their pitch and loudness are estimates.</p>
 <h3>Reading the panel</h3>
 <p><b>Д</b> is east longitude and <b>Ш</b> is latitude. Read both at the fixed red index. Blue is north, yellow south. The two knobs below the globe control shadow duration (left) and entry (right).</p>
 <p>The upper left switch on the control side has three detents. Select the lettering or drag the switch sideways. <b>МП</b> shows the landing offset, <b>З</b> tracks Earth and <b>ОТКЛ.</b> switches the drive off.</p>
@@ -117,6 +121,7 @@
 <label for="period">Period in minutes</label>
 <div class="edit"><select id="step" aria-label="Period step"><option>1</option><option>0.1</option><option selected>0.01</option></select><button id="minus" aria-label="Decrease period">−</button><input id="period" type="number" min="86.85" max="96.85" step="0.01" value="92.00"><button id="plus" aria-label="Increase period">+</button></div>
 <div class="fields"><label>Orbital angle<small id="angle"></small><input id="edit_orbit" type="number" inputmode="decimal" step=".01"></label><label>Longitude east<small id="dailyValue"></small><input id="edit_daily" type="number" inputmode="decimal" step=".01"></label><label>Revolutions<small id="revValue"></small><input id="edit_rev" type="number" inputmode="decimal" step=".1"></label><label>Landing angle<small id="setting"></small><input id="edit_stop" type="number" inputmode="decimal" step="1"></label><label>Shadow entry (%)<small id="entryValue"></small><input id="edit_entry" type="number" inputmode="decimal" step=".1"></label><label>Duration (%)<small id="durationValue"></small><input id="edit_duration" type="number" inputmode="decimal" step=".1"></label></div><p id="lock"></p>
+<label id="soundLevel">Sound volume <input id="volume" type="range" min="0" max="100" step="5" value="60"><output id="level" for="volume">60%</output></label>
 <div class="modes" role="group" aria-label="Select mode and close">
 <button id="chooseLanding">Landing</button><button id="chooseEarth">Earth</button><button id="chooseOff">Off</button>
 </div><button id="apply">Back to instrument</button></dialog>

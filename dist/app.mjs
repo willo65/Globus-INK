@@ -1,3 +1,4 @@
+import {instrumentSound} from './sound.mjs'
 import {gauges,setTurns} from './face.mjs'
 import {loadMap,projectionMatrix} from './map.mjs'
 import {stations,firstStation,stationView,projectStations,paintStations,pickStation} from './stations.mjs'
@@ -85,6 +86,32 @@ function globe(actual){
 let motor=mechanism()
 let drive=true,drill=false,completed=false
 let state,history,origin,running=false,speed=60,last=performance.now(),fraction=0
+const audio=instrumentSound()
+const sound=$('sound')
+sound.onclick=async()=>{
+ if(sound.disabled)return
+ let enabled=false
+ if(sound.getAttribute('aria-pressed')==='true')audio.disable()
+ else{
+   sound.disabled=true
+   enabled=await audio.enable()
+   sound.disabled=false
+   if(!enabled){
+     $('feedback').textContent='Audio unavailable. Check browser sound permissions.'
+     clearTimeout(feedbackTimer)
+     feedbackTimer=setTimeout(()=>{$('feedback').textContent=''},3600)
+     return
+   }
+ }
+ sound.setAttribute('aria-pressed',enabled)
+ sound.title=enabled?'Mute mechanism (M)':'Enable mechanism sound (M)'
+ audio.motion(running&&drive,motor)
+}
+$('volume').oninput=()=>{
+ const volume=Number($('volume').value)
+ $('level').textContent=volume+'%'
+ audio.setVolume(volume)
+}
 function reset(){
  motor=mechanism()
  state={turnBias:0,entry:12.5,duration:35,u:0,offset:0,a:0,time:0,period:Math.round(100*Number($('period').value))}
@@ -121,6 +148,7 @@ function render(){
 }
 function toggle(on){
  running=on;last=performance.now()
+ audio.motion(running&&drive,motor)
  document.body.classList.toggle('paused',!on)
  panel()
 }
@@ -173,6 +201,7 @@ function animate(now){
        }else {advance(state,left);break}
      }
    }
+   audio.advance(state.time,n,speed,motor,previous!==motor.travel)
    if(n||previous!==motor.travel)render()
  }
  last=now;requestAnimationFrame(animate)
@@ -204,6 +233,7 @@ $('exercise').onclick=()=>{
 function selectMode(mode){
  if(mode==='landing'&&drill&&!completed)return
  if(mode==='off'){
+   if(drive)audio.selector()
    drive=false;toggle(false);return
  }
  if(!drive && drill && !completed){
@@ -213,6 +243,7 @@ function selectMode(mode){
    }
    completed=true
  }
+ if(!drive || motor.selected!==(mode==='landing'))audio.selector()
  motor.selected=mode==='landing'
  drive=true
  branch()
@@ -232,11 +263,13 @@ for(const key of [...manual,'periodKnob']){
    toggle(false)
    if(locked()||!Number.isFinite(value))return
    if(key==='periodKnob'){setPeriod(Math.round(value*100));return}
+   const before=knob.getAttribute('aria-valuenow')
    if(key==='rev')setTurns(state,value)
    else if(key==='stop')setStop(motor,value)
    else if(wheel)adjust(state,key,value)
    else align(state,key,Math.round(value*100)/100)
    branch();render()
+   if(before!==knob.getAttribute('aria-valuenow'))audio.knob(key==='rev'||key==='stop')
  }
  changes[key]=move
  const value=()=>Number(knob.getAttribute('aria-valuenow'))
@@ -263,7 +296,9 @@ for(const key of [...manual,'periodKnob']){
  }
 }
 function setPeriod(value){
- state.period=Math.max(8685,Math.min(9685,value))
+ const next=Math.max(8685,Math.min(9685,value))
+ if(next!==state.period)audio.knob(true)
+ state.period=next
  $('period').value=(state.period/100).toFixed(2)
  branch();render()
 }
@@ -276,7 +311,11 @@ for(const b of $('rates').children)b.onclick=()=>{
 }
 $('guide').onclick=()=>{toggle(false);document.querySelector('dialog').showModal()}
 $('close').onclick=()=>document.querySelector('dialog').close()
-document.onvisibilitychange=()=>{last=performance.now()}
+document.onvisibilitychange=()=>{
+ last=performance.now()
+ audio.visible(!document.hidden)
+ audio.motion(running&&drive,motor)
+}
 if(ctx){
  const loupe=$('loupe')
  const redraw=()=>globe(physical(displayed(state,motor)))
@@ -391,9 +430,10 @@ const cycle=(id,choices,read,write)=>{
 }
 cycle('modeDial',['landing','earth','off'],()=>!drive?'off':motor.selected?'landing':'earth',selectMode)
 cycle('place',['1','0.1','0.01'],()=>$('step').value,v=>{
+ audio.knob(true)
  $('step').value=v;render();describe($('place'))
 })
-$('step').onchange=render
+$('step').onchange=()=>{audio.knob(true);render()}
 $('english').onclick=()=>{
  const enabled=$('english').getAttribute('aria-pressed')!=='true'
  $('english').setAttribute('aria-pressed',String(enabled))
@@ -441,6 +481,7 @@ $('solo').onclick=()=>instrumentOnly(true)
 $('leave').onclick=()=>instrumentOnly(false)
 document.onkeydown=e=>{
  if(document.querySelector('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.key.toLowerCase()==='m'&&!e.repeat)sound.onclick()
  if(e.key==='Escape'&&solo)instrumentOnly(false)
  if(e.key.toLowerCase()==='f')instrumentOnly(!solo)
  if(e.code==='Space'&&!e.repeat&&drive&&(!e.target.closest('button,input,select')||solo)){

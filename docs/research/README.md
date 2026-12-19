@@ -12,6 +12,7 @@
 | What will a visitor actually do? | [17 front-panel features and an initialization exercise](panel.md) |
 | How do we tell whether it moves correctly? | [Kinematics, conventions and nine checkpoints](kinematics.md) |
 | Which stations are on the globe? | [Nine stickers, seven land stations and two ships](stations.md) |
+| What would the drive sound like? | [Mechanism sound and listening checks](sound.md) |
 | What did the hardware checks change? | [Phase 7 validation and remaining assumptions](validation.md) |
 | Where does each claim come from? | [Source register with page and section references](sources.md) |
 | How could we publish it? | [Static hosting and deployment choices](hosting.md) |
@@ -35,4 +36,4 @@ The fixture table was cross-checked using a rotated Cartesian vector. The larges
 - Verify the map edition and the rights to any cartographic input. Use a graticule as the first texture. Keep the Apollo–Soyuz interpretation optional.
 - Choose a preview URL and confirm who publishes the parent site before creating a deployment workflow.
 
-This branch contains research only. No emulator, workflow, hosting configuration or third-party artwork has been added.
+The original decision brief predates the emulator. See [project status](../../README.md#status) for the current prototype and tests.

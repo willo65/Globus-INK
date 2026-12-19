@@ -50,7 +50,9 @@ Separate simulation state and mathematics from rendering, input handling and opt
 
 ## Status
 
-The private Soyuz ИНК-2С prototype runs directly from `dist/`. Serve that directory over HTTP. Run `node test.mjs`, `node controls.test.mjs` and `node stations.test.mjs` from the repository root.
+The private Soyuz ИНК-2С prototype runs directly from `dist/`. Serve that directory over HTTP. Run `node test.mjs`, `node controls.test.mjs`, `node stations.test.mjs` and `node sound.test.mjs` from the repository root.
+
+[Phase 9](docs/research/sound.md) adds synthesized mechanism sounds. Choose **Sound** or press **M**, then select **МП** for landing and **З** to return. Adjust volume in **Settings**.
 
 [Phase 8](docs/research/stations.md) reconstructs nine Soviet tracking markers. Select **Stations** beneath the panel or tap a numbered sticker on the enlarged globe to inspect it.
 
