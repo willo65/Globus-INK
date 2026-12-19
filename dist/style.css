@@ -8,11 +8,11 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--orange);ou
 button:hover{color:var(--orange)}
 main,header{width:min(98%,1190px,max(800px,calc(146svh - 307px)))}
 header,nav,footer,#rates,.track div,.readline,.below,.below div,.detailHead,.edit{display:flex;align-items:center}
-header{padding:0 3%;gap:10px;margin:0 0 7px}
+header{padding:0 3%;position:relative;gap:10px;margin:0 0 7px}
 header svg{width:41px}
 h1{font-size:21px;margin:0;letter-spacing:.16em}
 header>span{border-left:1px solid #697778;margin-left:5px;padding-left:15px;font:13px var(--mono);color:#c6d0cd;letter-spacing:.09em}
-nav{gap:20px;margin-left:auto}
+nav{gap:20px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
 nav button{font-size:14px;padding:10px 0}
 nav button[aria-pressed=true]{color:var(--orange);box-shadow:inset 0 -1px}
 #unit{width:100%;aspect-ratio:1.5;position:relative;container-type:inline-size;isolation:isolate;user-select:none;-webkit-user-select:none}
@@ -34,8 +34,8 @@ nav button[aria-pressed=true]{color:var(--orange);box-shadow:inset 0 -1px}
 #inspect:after{position:absolute;inset:-.13cqw;content:"";border-radius:50%;box-shadow:inset 0 0 .45cqw .28cqw #181b19,inset .7cqw .4cqw 2cqw .1cqw #1b191675,inset -.3cqw -.32cqw .18cqw #fff6;background:radial-gradient(ellipse 7% 3.3% at 25% 14%,#fffc,transparent),radial-gradient(ellipse 16% 12% at 24% 15%,#ffffff65,transparent),radial-gradient(ellipse at 62% 60%,transparent 48%,#ebf1ff16 63%,#ffffff38 68%,transparent 72%)}
 .sprite{background:url(./selectors.webp) 50% 0/300% 200% no-repeat;filter:drop-shadow(.4cqw .6cqw .3cqw #0006) drop-shadow(1.5cqw 1.4cqw .55cqw #18160f52);pointer-events:none}
 #periodPointer{background-position-y:100%}
-.handle,.dial{touch-action:none;cursor:ew-resize;border-radius:50%}
-.dial{cursor:ns-resize}
+.handle,.dial{touch-action:pan-y pinch-zoom;cursor:ew-resize;border-radius:50%}
+.dial{touch-action:pan-x pinch-zoom;cursor:ns-resize}
 .dial[aria-disabled=true]{cursor:not-allowed}
 .mode{border-radius:.6cqw}
 .mode:hover,.mode:focus-visible{background:#fff3;box-shadow:inset 0 0 0 .12cqw #fff9}
@@ -74,7 +74,7 @@ footer{gap:15px;padding:12px 0 11px;border-top:1px solid #60737675}
 #rates button[aria-pressed=true]{background:#e2ded0;color:#192124}
 #quick{font:14px Arial;padding:9px 12px}
 .below{font:12px Arial;gap:10px}
-.below div{gap:14px;white-space:nowrap}
+.below div{gap:4px 14px;flex-wrap:wrap;justify-content:center}
 .below button{padding:5px 0;color:#d8e3e1;text-decoration:underline;text-underline-offset:3px}
 aside{margin:6px 3% 10px;padding:14px 20px;line-height:1.55;background:#223338;border-left:3px solid #ffad75}
 aside b{font:bold 13px var(--mono);letter-spacing:.1em;color:#ffaa71}
@@ -103,11 +103,15 @@ dialog::backdrop{background:#060d11c9}
 .fields small{display:none}
 #apply{width:100%;background:#263437;color:white;padding:10px;border-radius:6px;margin-top:12px}
 @media(max-width:760px){
-body{justify-content:flex-start;padding:12px 0}
+body{justify-content:flex-start;padding:8px 0 max(12px,env(safe-area-inset-bottom))}
 header{flex-wrap:wrap;gap:6px}header>span{font-size:11px}
 nav{width:100%;justify-content:space-between}nav button{font-size:13px}
-footer{flex-wrap:wrap;gap:9px}.track{flex-basis:58%}
-#rates{flex:1}#rates button{flex:1;font-size:13px;padding:9px 5px}
+footer{display:grid;grid-template-columns:44px 44px minmax(0,1fr) auto;gap:8px;padding:8px 0 4px}
+.track{grid-column:3/-1;font-size:12px}
+.track div{flex-wrap:wrap;gap:2px 8px}
+#seek{height:30px;margin:0}
+#rates{grid-column:1/4}
+#rates button{flex:1;font-size:13px;padding:8px 2px}
 .readline{font-size:12px;flex-wrap:wrap;gap:5px 12px;padding:6px 0;min-height:44px}
 .below{flex-wrap:wrap;justify-content:center;text-align:center}
 #feedback{font-size:13px}
@@ -125,7 +129,6 @@ footer{flex-wrap:wrap;gap:9px}.track{flex-basis:58%}
 .solo header,.solo footer,.solo .readline,.solo aside,.solo .below,.solo #feedback,.solo .translation{display:none}
 @media(max-width:520px){
   .translation{font-size:1.55cqw}
-  #settings{padding:18px}
   #settings h2{font-size:20px}
   #feedback{bottom:8px}
 }
@@ -138,7 +141,6 @@ footer{flex-wrap:wrap;gap:9px}.track{flex-basis:58%}
   .fields{gap:8px}
   #settings label{font-size:13px}
   #feedback{white-space:normal}
-  #unit{touch-action:pinch-zoom pan-y}
 }
 
 /* The station key is a reading aid outside the physical instrument. */
@@ -163,7 +165,7 @@ footer{flex-wrap:wrap;gap:9px}.track{flex-basis:58%}
   .catalog .viewer{display:block}
   #directory{padding:16px 0 0}
   #directory h2{font-size:18px;margin:0 0 6px}
-  #stationList{display:grid;grid-template-columns:repeat(9,1fr);gap:2px}
+  #stationList{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
   #stationList button{justify-content:center;padding:3px 0;min-height:40px}
   #stationList button:nth-child(8){margin-top:0}
   #stationList span,#stationList small,#stationList button:nth-child(8):before{display:none}
@@ -178,7 +180,7 @@ footer{flex-wrap:wrap;gap:9px}.track{flex-basis:58%}
 #settings #volume{accent-color:#384844;flex:1;min-width:40px;padding:0}
 #level{font:14px var(--mono);min-width:4ch;text-align:right}
 @media(max-width:850px){nav{gap:12px}}
-@media(max-width:440px){#sound span{display:none}nav{gap:5px}}
+
 
 /* The descent interval belongs to the simulator, outside the faceplate. */
 #forecast{margin-top:14px;padding:12px 0;border-block:1px solid #bab8a9;font-size:14px}
@@ -198,4 +200,64 @@ footer{flex-wrap:wrap;gap:9px}.track{flex-basis:58%}
  #spin{margin-left:auto}
  .fixes>:nth-child(even){font-size:13px;white-space:nowrap}
  .fixes{grid-template-columns:1fr max-content}
+}
+
+/* Keep keyboard focus visible against the metal as well as the dark surround. */
+.skip{position:fixed;z-index:25;top:8px;left:8px;background:#ebe8dc;color:#142e33;padding:12px;border-radius:4px}
+.skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0}
+.solo .skip,#touchControls{display:none}
+#unit:focus{outline:none}
+#unit .part:focus-visible{outline:3px solid #ffdf99;outline-offset:1px;box-shadow:0 0 0 6px #1e282a}
+dialog :focus-visible{outline:3px solid #105264;outline-offset:2px}
+#loupe :focus-visible{outline-color:var(--orange)}
+dialog{max-height:94dvh;overscroll-behavior:contain}
+#panelView{min-width:0}
+#panelView:focus-visible{outline-offset:-3px}
+#touchControls button,nav button,.below button{touch-action:manipulation}
+@media(max-width:760px),(pointer:coarse){
+  #close,.close,#dismiss,#leave,#exit,#play,#reset,nav button{min-width:44px;min-height:44px}
+  .below button,#rates button,#quick,.modes button,#example,.edit button,#apply,#stationList button{min-height:44px}
+  #settings input,#settings select,#zoom{min-height:44px}
+  #settings #volume{min-height:32px}
+  .edit button{flex-shrink:0;width:44px}
+  #settings select{max-width:78px}
+  #loupe{padding:12px}
+  #coords{white-space:normal}
+}
+@media(max-width:760px){
+  header{gap:0 8px;padding-right:calc(3% + 98px)}
+  header svg{width:36px}
+  nav{margin-right:-98px;flex-basis:calc(100% + 98px);flex-shrink:0;gap:0 7px;justify-content:space-evenly}
+  nav button{font-size:14px}
+  #solo,#sound{position:absolute;top:0;right:3%;display:grid;place-items:center}
+  #solo{right:calc(3% + 48px)}
+  #sound span{display:none}
+  body:not(.solo) #touchControls{display:flex;gap:8px;margin:2px 3% 10px}
+  #touchControls div{display:flex;gap:2px;flex:1}
+  #touchControls button{min-height:44px;font-size:14px;flex:1;padding:4px 6px;background:#303e41;border-radius:4px}
+  #touchControls #panelZoom{flex:none;border:1px solid #758689;padding-inline:10px}
+  #touchControls button[aria-pressed=true]{background:#e2ded0;color:#192124}
+  body:not(.solo) #panelView.magnified{overflow-x:auto;overscroll-behavior-x:contain}
+  body:not(.solo) .magnified #unit{width:max(850px,140%)}
+  .below{gap:1px;font-size:13px}
+  .below div{gap:0 16px}
+  #notice{width:100%;line-height:1.5}
+  #feedback{bottom:auto;top:max(8px,env(safe-area-inset-top))}
+  #loupe{width:min(95vw,max(290px,80svh))}
+}
+@media(max-width:480px){
+  header>span{display:none}
+  #settings .edit{gap:4px}
+  #settings label{line-height:1.4}
+  #stationList{grid-template-columns:repeat(5,1fr)}
+  #stationList button{background:#334144}
+  #directory>small{letter-spacing:0}
+  #stationList span,#stationList small{display:none}
+  #touchControls button,nav button{font-size:13px}
+}
+@media(max-width:350px){
+  .fixes{grid-template-columns:1fr}
+  .fixes>:nth-child(even){text-align:left}
+  #touchControls #panelZoom{padding-inline:6px}
+  #quick{padding-inline:8px}
 }

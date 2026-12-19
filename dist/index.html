@@ -6,19 +6,21 @@
 <link rel="stylesheet" href="./style.css">
 <header><svg viewBox="0 0 52 48" width="48" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="26" cy="24" r="17"/><ellipse cx="26" cy="24" rx="27" ry="7" transform="rotate(-35 26 24)"/><circle cx="44" cy="11" r="4" fill="#ff7942" stroke="none"/></svg><h1>GLOBUS</h1><span>SOYUZ &nbsp;/&nbsp; INK-2S</span><nav><button id="solo" title="Instrument only (F)" aria-label="Instrument only"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button><button id="sound" aria-label="Mechanism sound" aria-keyshortcuts="M" aria-pressed="false" title="Enable mechanism sound (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="mute" d="m16 10 5 5m0-5-5 5"/><path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg><span>Sound</span></button><button id="english" aria-pressed="false">English labels</button><button id="exercise">Setup drill</button><button id="guide">Field guide</button></nav></header>
 <main>
+<a class="skip" href="#playback">Skip panel controls</a>
 <button id="leave" aria-label="Exit instrument view" title="Exit instrument view (Esc)">×</button>
 <aside hidden id="card"><button id="exit" aria-label="End drill">×</button><b>GROUND CALL &nbsp; / &nbsp; TRAINING</b>
 <div>91.50 min &nbsp; · &nbsp; Ascending equator crossing &nbsp; · &nbsp; 45° E</div>
 <div id="hint" role="status"></div></aside>
-<section id="unit" aria-label="Soyuz INK-2S instrument">
+<div id="panelView">
+<section id="unit" tabindex="-1" aria-label="Soyuz INK-2S instrument">
 <img class="casting" src="./chassis.webp" alt="">
 <button id="inspect" class="part" aria-label="Enlarge globe" data-help="Enlarge the globe" style="--x:410;--y:406;--w:453;--h:453">
 <span id="sphere"><canvas id="map" width="960" height="960" hidden></canvas><canvas id="overlay" width="960" height="960"></canvas></span>
 </button>
 <div class="part aperture" id="lamp" role="status" aria-label="Landing stop lamp" style="--x:149;--y:124;--w:109;--h:52">МЕСТО<br>ПОСАДКИ</div>
-<div class="part aperture" id="longitude" style="--x:410;--y:111;--w:282;--h:45" data-help="Longitude · degrees east"><svg viewBox="0 0 282 45"><g id="east"></g><path stroke="#8f3327" stroke-width="1.8" d="M141 0v45"/></svg></div>
-<div class="part aperture" id="latitude" style="--x:101;--y:401;--w:53;--h:246" data-help="Latitude · blue north, yellow south"><svg viewBox="0 0 53 246"><g id="north"></g><path stroke="#912f23" stroke-width="1.8" d="M0 123h53"/></svg></div>
-<div class="part aperture" id="eclipse" style="--x:410;--y:689;--w:259;--h:35" data-help="Light and shadow · fixed scale in minutes"><svg viewBox="0 0 259 35" aria-label="Moving percentage band above fixed minute scale">
+<div class="part aperture" id="longitude" aria-hidden="true" style="--x:410;--y:111;--w:282;--h:45" data-help="Longitude · degrees east"><svg viewBox="0 0 282 45"><g id="east"></g><path stroke="#8f3327" stroke-width="1.8" d="M141 0v45"/></svg></div>
+<div class="part aperture" id="latitude" aria-hidden="true" style="--x:101;--y:401;--w:53;--h:246" data-help="Latitude · blue north, yellow south"><svg viewBox="0 0 53 246"><g id="north"></g><path stroke="#912f23" stroke-width="1.8" d="M0 123h53"/></svg></div>
+<div class="part aperture" id="eclipse" aria-hidden="true" style="--x:410;--y:689;--w:259;--h:35" data-help="Light and shadow · fixed scale in minutes"><svg viewBox="0 0 259 35" aria-label="Moving percentage band above fixed minute scale">
 <rect width="259" height="35" fill="#e8dfc9"/>
 <g id="rim"></g>
 <g id="percent"></g>
@@ -58,17 +60,27 @@
 <span class="translation" style="--x:619;--y:623">Entry</span>
 <span class="translation" style="--x:410;--y:738">Light / Shadow</span>
 </section>
-<div class="readline"><span id="status"></span><span id="lat"></span><span id="lon"></span><span id="lighting"></span><span id="travel"></span></div>
+</div>
+<div class="readline" role="group" aria-label="Instrument readings"><span id="status"></span><span id="lat"></span><span id="lon"></span><span id="lighting"></span><span id="travel"></span></div>
+<div id="touchControls">
+<div role="group" aria-label="Drive mode">
+<button id="tapLanding" aria-pressed="false">Landing</button>
+<button id="tapEarth" aria-pressed="true">Earth</button>
+<button id="tapOff" aria-pressed="false">Off</button>
+</div>
+<button id="panelZoom" aria-controls="panelView" aria-pressed="false">Zoom panel</button>
+</div>
 <div id="feedback" role="status"></div>
-<footer>
+<footer id="playback" tabindex="-1" aria-label="Playback controls">
 <button id="play" aria-label="Pause"></button>
 <button id="reset" aria-label="Reset orbit"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10a8.4 8.4 0 1 1 1 7M4 4v6h6"/></svg></button>
 <div class="track"><div><span id="time"></span><span id="phase"></span></div><input id="seek" type="range" min="0" max="360" step="any" aria-label="Drive travel in degrees"></div>
 <div id="rates"><button>1×</button><button>10×</button><button aria-pressed="true">60×</button><button>120×</button></div><button id="quick" aria-label="Instrument settings">Settings</button></footer>
 <div class="below"><span id="notice"></span><div><button id="layer" disabled>Loading…</button><button id="stations" disabled>Stations</button><button id="expand">Enlarge globe</button></div></div>
 </main>
-<dialog><button id="close" aria-label="Close">×</button><h2>Operating the INK-2S</h2>
+<dialog aria-labelledby="guideTitle"><button id="close" aria-label="Close field guide">×</button><h2 id="guideTitle">Operating the INK-2S</h2>
 <p>Choose <b>English labels</b> to identify the controls. Drag a knob up or down, or focus it and use the arrow keys. For exact values, open <b>Settings</b>. Use the expand icon or F for an instrument-only view. Space toggles playback. Press Escape to return.</p>
+<p>On a small screen, use <b>Zoom panel</b> and swipe across the metal to inspect the controls. Tap it again to fit the panel. Use the three mode buttons below the readings or change any dial in <b>Settings</b> without dragging.</p>
 <h3>Listening to the mechanism</h3>
 <p>Choose <b>Sound</b> or press <b>M</b>, including in instrument-only view. Adjust volume in Settings. Sound starts muted on every visit.</p>
 <p>At 1×, listen for the ratchets pulling in and releasing once a second. At faster speeds you still hear one cycle per real second. Select <b>МП</b> to hear the motor drive to its stop. Select <b>З</b> to hear it reverse. With power off, you can still hear the manual controls.</p>
@@ -119,7 +131,7 @@
 <p>Reconstructed from photographs and mission records. This north-up view leaves the instrument paused.</p>
 </section></div>
 </dialog>
-<dialog id="settings"><button id="done" class="close" aria-label="Close settings">×</button><h2>Instrument settings</h2>
+<dialog id="settings" aria-labelledby="settingsTitle"><button id="done" class="close" aria-label="Close settings">×</button><h2 id="settingsTitle">Instrument settings</h2>
 <p>Choose a mode or return to the instrument to stay paused.</p>
 <label for="period">Period in minutes</label>
 <div class="edit"><select id="step" aria-label="Period step"><option>1</option><option>0.1</option><option selected>0.01</option></select><button id="minus" aria-label="Decrease period">−</button><input id="period" type="number" min="86.85" max="96.85" step="0.01" value="92.00"><button id="plus" aria-label="Increase period">+</button></div>
