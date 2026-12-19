@@ -50,6 +50,8 @@ Separate simulation state and mathematics from rendering, input handling and opt
 
 ## Status
 
-The private Soyuz ИНК-2С prototype runs directly from `dist/`. Serve that directory over HTTP. Run `node test.mjs` and `node controls.test.mjs` from the repository root.
+The private Soyuz ИНК-2С prototype runs directly from `dist/`. Serve that directory over HTTP. Run `node test.mjs`, `node controls.test.mjs` and `node stations.test.mjs` from the repository root.
+
+[Phase 8](docs/research/stations.md) reconstructs nine Soviet tracking markers. Select **Stations** beneath the panel or tap a numbered sticker on the enlarged globe to inspect it.
 
 [Phase 7 validation](docs/research/validation.md) covers the horizontal globe shaft, shadow countdown, counter, landing stops and power-off alignment. See the [research notebook](docs/research/README.md) for the evidence register. Landing remains an uncalibrated mechanical demonstration. Production hosting and live tracking are pending.

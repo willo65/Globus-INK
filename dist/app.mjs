@@ -1,12 +1,13 @@
 import {gauges,setTurns} from './face.mjs'
-import {loadMap} from './map.mjs'
+import {loadMap,projectionMatrix} from './map.mjs'
+import {stations,firstStation,stationView,projectStations,paintStations,pickStation} from './stations.mjs'
 import {mechanism,setStop,moveMotor,indication,displayed} from './landing.mjs'
 import {adjust} from './shadow.mjs'
 import {showShadow} from './dial.mjs'
 import {advance,frame,rad,position,physical,align,ready,wrap,daily} from './orbit.mjs'
 const $=id=>document.getElementById(id)
 const ctx=$('overlay').getContext?.('2d')
-let drawMap, mapped=false, detail=false
+let drawMap, mapped=false, detail=false, focusSite=null, marks=[]
 const point=(l,b)=>[Math.cos(l*rad)*Math.cos(b*rad),Math.sin(l*rad)*Math.cos(b*rad),Math.sin(b*rad)]
 const curves=[],labels=[]
 for(let l=0;l<360;l+=15){
@@ -16,7 +17,7 @@ for(let l=0;l<360;l+=15){
 for(let b=-80;b<=80;b+=10)curves.push([b===0,Array.from({length:361},(_,j)=>point(j,b))])
 function globe(actual){
  if(!ctx)return
- const c=ctx,transform=frame(actual)
+ const c=ctx,transform=focusSite?stationView(focusSite):frame(actual)
  const zoom=detail?Number($('zoom').value):1
  c.setTransform(1,0,0,1,0,0)
  c.clearRect(0,0,960,960)
@@ -26,8 +27,11 @@ function globe(actual){
    colors.forEach(([t,v])=>g.addColorStop(t,v))
    c.fillStyle=g;c.fillRect(-480,-480,960,960)
  }
- if(mapped){
-   drawMap(actual,zoom,detail)
+ marks=[]
+ if(mapped||focusSite){
+   drawMap(projectionMatrix(transform),zoom,detail)
+   marks=projectStations(transform,zoom)
+   paintStations(c,marks)
    wash(-130,-200,490,[[0,'#fff8db12'],[.58,'#38200005'],[1,'#1c160c60']])
  }else{
    c.save()
@@ -55,6 +59,7 @@ function globe(actual){
  }
  wash(0,0,480,[[0,'#00112300'],[.68,'#00112300'],[.94,'#020e2066'],[1,'#010811f5']])
  wash(-210,-300,475,[[0,'#e3ffff25'],[.28,'#ffffff08'],[.6,'#ffffff00']])
+ if(focusSite)return
  if(mapped&&!detail){
    c.beginPath()
    let active=false
@@ -285,27 +290,76 @@ if(ctx){
  loadMap($('map')).then(draw=>{
    drawMap=draw
    $('layer').disabled=false
+   $('stations').disabled=false
    $('layer').onclick=()=>layer(!mapped)
    layer(true)
  }).catch(error=>{
    console.warn('Map unavailable',error)
    $('layer').textContent='Grid only'
  })
- $('inspect').onclick=$('expand').onclick=()=>{
-   toggle(false)
-   detail=true
-   $('coords').textContent=$('lat').textContent+'  /  '+$('lon').textContent
-   $('lens').append($('sphere'))
-   loupe.showModal()
+ const lens=$('lens'),list=$('stationList')
+ let instrumentZoom='1'
+ function magnify(value){
+   $('zoom').value=value
+   $('factor').textContent=Number(value).toFixed(1)+'×'
+ }
+ function centerSite(site){
+   if(!focusSite)magnify('2')
+   focusSite=site
+   $('map').hidden=false
+   $('directory').hidden=false
+   loupe.classList.add('catalog')
+   loupe.setAttribute('aria-label','Tracking stations')
+   $('coords').textContent=site.lat.toFixed(1)+'° N  /  '+Math.abs(site.lon).toFixed(1)+'° '+(site.lon<0?'W':'E')
+   $('stationNote').textContent=site.id+' · '+site.name+' — '+(site.ship?'Tracking ship off '+site.region:site.region)
+   for(const button of list.children)button.setAttribute('aria-pressed',Number(button.value)===site.id)
    redraw()
  }
+ for(const site of stations){
+   const button=document.createElement('button')
+   button.value=site.id
+   button.innerHTML='<b>'+site.id+'</b><span>'+site.name+'</span><small lang="ru">'+site.code+'</small>'
+   button.setAttribute('aria-label',site.id+' '+site.name+', '+(site.ship?'tracking ship':'land station'))
+   button.onclick=()=>centerSite(site)
+   list.append(button)
+ }
+ function openGlobe(site){
+   toggle(false)
+   detail=true
+   instrumentZoom=$('zoom').value
+   lens.append($('sphere'))
+   if(site)centerSite(site)
+   else{
+     $('coords').textContent=$('lat').textContent+'  /  '+$('lon').textContent
+     redraw()
+   }
+   loupe.showModal()
+   loupe.scrollTop=0
+ }
+ $('inspect').onclick=$('expand').onclick=()=>openGlobe(null)
+ $('stations').onclick=()=>openGlobe(stations.find(s=>s.id===firstStation))
+ function hit(event){
+   const box=lens.getBoundingClientRect(),scale=960/box.width
+   return pickStation(marks,(event.clientX-box.left)*scale-480,(event.clientY-box.top)*scale-480,16*scale)
+ }
+ lens.onpointermove=e=>{lens.style.cursor=hit(e)?'pointer':''}
+ lens.onclick=e=>{
+   const site=hit(e)
+   if(site)centerSite(site)
+ }
  $('zoom').oninput=()=>{
-   $('factor').textContent=Number($('zoom').value).toFixed(1)+'×'
+   magnify($('zoom').value)
    redraw()
  }
  $('dismiss').onclick=()=>loupe.close()
  loupe.onclose=()=>{
+   if(focusSite)magnify(instrumentZoom)
+   focusSite=null
    detail=false
+   $('map').hidden=!mapped
+   $('directory').hidden=true
+   loupe.classList.remove('catalog')
+   loupe.setAttribute('aria-label','Globe detail')
    $('inspect').append($('sphere'))
    redraw()
  }

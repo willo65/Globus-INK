@@ -11,6 +11,7 @@
 | Which version, and how confident are we? | [Variant comparison and unresolved conflicts](variants.md) |
 | What will a visitor actually do? | [17 front-panel features and an initialization exercise](panel.md) |
 | How do we tell whether it moves correctly? | [Kinematics, conventions and nine checkpoints](kinematics.md) |
+| Which stations are on the globe? | [Nine stickers, seven land stations and two ships](stations.md) |
 | What did the hardware checks change? | [Phase 7 validation and remaining assumptions](validation.md) |
 | Where does each claim come from? | [Source register with page and section references](sources.md) |
 | How could we publish it? | [Static hosting and deployment choices](hosting.md) |

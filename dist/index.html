@@ -65,7 +65,7 @@
 <button id="reset" aria-label="Reset orbit"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10a8.4 8.4 0 1 1 1 7M4 4v6h6"/></svg></button>
 <div class="track"><div><span id="time"></span><span id="phase"></span></div><input id="seek" type="range" min="0" max="360" step="any" aria-label="Drive travel in degrees"></div>
 <div id="rates"><button>1×</button><button>10×</button><button aria-pressed="true">60×</button><button>120×</button></div><button id="quick" aria-label="Instrument settings">Settings</button></footer>
-<div class="below"><span id="notice"></span><div><button id="layer" disabled>Loading…</button><button id="expand">Enlarge globe</button></div></div>
+<div class="below"><span id="notice"></span><div><button id="layer" disabled>Loading…</button><button id="stations" disabled>Stations</button><button id="expand">Enlarge globe</button></div></div>
 </main>
 <dialog><button id="close" aria-label="Close">×</button><h2>Operating the INK-2S</h2>
 <p>Choose <b>English labels</b> to identify the controls. Drag a knob up or down, or focus it and use the arrow keys. For exact values, open <b>Settings</b>. Use the expand icon or F for an instrument-only view. Space toggles playback. Press Escape to return.</p>
@@ -78,8 +78,13 @@
 <h3>The globe</h3>
 <p>Select the globe to pause and enlarge it. The Grid or Map button below the playback bar switches between the reconstructed map and the plain grid without moving the instrument.</p>
 <p>This is an original interpretation of the INK-2S examined by <a href="https://www.righto.com/2023/01/inside-globus-ink-mechanical-navigation.html" target="_blank" rel="noopener">Ken Shirriff</a>. Green and cream show low terrain. Orange starts at 1,000 m and rust at 3,000 m. Follow the ticks along 20° N to read east longitude.</p>
-<p>The red line approximates the Soviet land frontier. The map combines modern physical data with period place names and a late-1950s Aral Sea outline. The specimen’s precise map edition, political markings and station stickers remain unresolved.</p>
+<p>The red line approximates the Soviet land frontier. The map combines modern physical data with period place names and a late-1950s Aral Sea outline. The exact map edition and political markings remain uncertain.</p>
 <p>Made with <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> and NOAA <a href="https://doi.org/10.7289/V5D798BF" target="_blank" rel="noopener">ETOPO5</a> (1993).</p>
+<h3>Nine numbered stickers</h3>
+<p>Select <b>Stations</b> or tap a numbered circle on the enlarged map. This pauses the clock and opens a north-up reference view. Close it to return to the same instrument position. The plain grid omits the stickers.</p>
+<p>Instrument engineer <a href="https://cosmoworld.ru/spaceencyclopedia/publications/soyuz7.pdf#page=31" target="_blank" rel="noopener">Yu. Tiapchenko</a> recalls that early station locations were so secret that workers applied the stickers at the launch site.</p>
+<p>Seven land stations and two ships supported Soyuz during Apollo–Soyuz in 1975. Look for 8 off Nova Scotia and 9 off Honduras. Crews could compare the ground track with these marks to judge when to try the radio. A mark alone cannot confirm contact.</p>
+<p>We matched the numbers in the <a href="https://static.righto.com/images/globus-overview/map.jpg" target="_blank" rel="noopener">Asia</a> and <a href="https://static.righto.com/images/globus-overview/north-america.jpg" target="_blank" rel="noopener">North America</a> photographs to <a href="https://djvu.online/file/ad8PPrIRI2TF3" target="_blank" rel="noopener">the Soviet navigation study, table 1</a>. The matches are inferred. The collector’s instrument has no confirmed flight assignment.</p>
 <h3>Setting the instrument</h3>
 <p>Crews switched the drive off, set coordinates supplied by the ground and switched it back on at a specified time. Choose <b>Setup drill</b> for a fictional ground call. Here you give the start cue yourself. Set the period by typing decimal minutes or selecting a step and using − or +. Turning a knob pauses playback. Turn the outer Orbit wheel to move along the inclined path. At 0° the spacecraft crosses the equator going north, at 180° going south. Then turn Daily to set longitude without changing latitude.</p>
 <p>Drag either alignment knob vertically or use arrow keys for 1° steps. Hold Shift for 0.01°. Home sets zero. Select З (Earth) to start the drive. Off freezes the mechanism. The orange playback button pauses the whole demonstration independently.</p>
@@ -97,8 +102,15 @@
 <h3>About this prototype</h3><p>This reconstruction of the Soyuz ИНК-2С models a one-second drive with a provisional 84,952-second daily cycle. The panel is a visual reconstruction from photographs. The wear, lighting and lettering are interpretive. The <a href="https://www.righto.com/2023/03/reverse-engineering-globus-ink-soviet.html" target="_blank" rel="noopener">gear teardown and time-lapse</a> show the horizontal shaft and how the counter is driven. The exact map edition, gear ratios and shadow calibration remain open questions.</p></dialog>
 <dialog id="loupe" aria-label="Globe detail">
 <div class="detailHead"><span id="coords"></span><button id="dismiss" aria-label="Close globe detail">×</button></div>
-<div id="lens"></div>
-<label for="zoom">Magnification <input id="zoom" type="range" min="1" max="3" step=".1" value="1"><span id="factor">1.0×</span></label>
+<div class="viewer"><div class="optics"><div id="lens"></div>
+<label for="zoom">Magnification <input id="zoom" type="range" min="1" max="3" step=".1" value="1"><span id="factor">1.0×</span></label></div>
+<section id="directory" hidden aria-labelledby="stationTitle">
+<small>APOLLO–SOYUZ &nbsp; / &nbsp; 1975</small>
+<h2 id="stationTitle">Tracking stations</h2>
+<div id="stationList" role="group" aria-label="Center a station on the map"></div>
+<p id="stationNote" aria-live="polite"></p>
+<p>Reconstructed from photographs and mission records. This north-up view leaves the instrument paused.</p>
+</section></div>
 </dialog>
 <dialog id="settings"><button id="done" class="close" aria-label="Close settings">×</button><h2>Instrument settings</h2>
 <p>Adjust the paused instrument. Choose a mode to switch the drive, or return to the panel to stay paused.</p>

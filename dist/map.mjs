@@ -2,8 +2,8 @@ import {frame} from './orbit.mjs'
 
 // Columns of Earth -> instrument rotation. Their dot products with a
 // sightline give the inverse rotation without a second attitude model.
-export function basis(actual){
-  const rotate=frame(actual)
+export const basis=actual=>projectionMatrix(frame(actual))
+export function projectionMatrix(rotate){
   return [rotate([1,0,0]),rotate([0,1,0]),rotate([0,0,1])].flat()
 }
 export function uv(m,x,y){
@@ -58,8 +58,8 @@ function hardware(gl,img){
   gl.generateMipmap(target)
   const matrix=gl.getUniformLocation(program,'basis')
   const scale=gl.getUniformLocation(program,'zoom')
-  return (actual,zoom)=>{
-    gl.uniformMatrix3fv(matrix,false,basis(actual))
+  return (m,zoom)=>{
+    gl.uniformMatrix3fv(matrix,false,m)
     gl.uniform1f(scale,zoom)
     gl.drawArrays(gl.TRIANGLES,0,3)
   }
@@ -73,10 +73,10 @@ function software(canvas,img){
   tex.drawImage(img,0,0)
   const data=new Uint32Array(tex.getImageData(0,0,w,h).data.buffer)
   const ctx=canvas.getContext('2d')
-  return (actual,zoom,detail)=>{
+  return (m,zoom,detail)=>{
     const size=detail?960:512
     if(canvas.width!==size)canvas.width=canvas.height=size
-    const m=basis(actual),out=ctx.createImageData(size,size),pixels=new Uint32Array(out.data.buffer)
+    const out=ctx.createImageData(size,size),pixels=new Uint32Array(out.data.buffer)
     for(let j=0;j<size;j++){
       const y=(1-(2*j+1)/size)/zoom
       for(let i=0;i<size;i++){
